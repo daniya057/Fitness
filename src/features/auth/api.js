@@ -1,15 +1,67 @@
 import { Platform } from "react-native";
+import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import links from "../../../keys/links.json";
 
 const TOKEN_KEY = "fitness.auth.token";
+const PROD_API_URL = "https://fitnes1.onrender.com";
 
 function isLoopback(hostname) {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
 }
 
+function normalizeUrl(raw) {
+  return String(raw || "").trim().replace(/\/+$/, "");
+}
+
 function configuredApi() {
-  return String(process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "");
+  return normalizeUrl(process.env.EXPO_PUBLIC_API_URL);
+}
+
+function hostFromExpo() {
+  const candidates = [
+    Constants.expoConfig?.hostUri,
+    Constants.easConfig?.projectId && Constants.expoConfig?.extra?.expoClient?.hostUri,
+    Constants.manifest2?.extra?.expoClient?.hostUri,
+    Constants.manifest?.debuggerHost,
+    Constants.linkingUri,
+  ];
+  for (const raw of candidates) {
+    const value = String(raw || "");
+    const match = value.match(/(\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?/);
+    if (match && !isLoopback(match[1])) {
+      return match[1];
+    }
+    try {
+      const url = new URL(value.includes("://") ? value : `http://${value}`);
+      if (url.hostname && !isLoopback(url.hostname) && url.hostname !== "exp.host") {
+        return url.hostname;
+      }
+    } catch {
+      // следующий кандидат
+    }
+  }
+  return "";
+}
+
+function lanApiFromLinks() {
+  const port = links.apiPort || 8787;
+  const host = hostFromExpo();
+  if (host) {
+    return `http://${host}:${port}`;
+  }
+  const configured = normalizeUrl(links.api);
+  if (!configured) {
+    return PROD_API_URL;
+  }
+  try {
+    if (isLoopback(new URL(configured).hostname)) {
+      return PROD_API_URL;
+    }
+  } catch {
+    return PROD_API_URL;
+  }
+  return configured;
 }
 
 function resolveApiUrl() {
@@ -17,17 +69,16 @@ function resolveApiUrl() {
   const configured = configuredApi();
 
   if (Platform.OS !== "web") {
-    if (!configured) {
-      return "";
-    }
-    try {
-      if (isLoopback(new URL(configured).hostname)) {
-        return "";
+    if (configured) {
+      try {
+        if (!isLoopback(new URL(configured).hostname)) {
+          return configured;
+        }
+      } catch {
+        // неверный EXPO_PUBLIC_API_URL — пробуем LAN / прод
       }
-    } catch {
-      return "";
     }
-    return configured;
+    return lanApiFromLinks();
   }
 
   if (configured) {
@@ -37,18 +88,24 @@ function resolveApiUrl() {
         return configured;
       }
     } catch {
-      // Неверный EXPO_PUBLIC_API_URL — берём адрес страницы.
+      // Неверный EXPO_PUBLIC_API_URL — идём дальше.
     }
   }
+
   if (!loc?.hostname) {
-    return links.api;
+    return PROD_API_URL;
   }
-  const webPort = String(links.webPort || 8081);
-  const pagePort = loc.port || (loc.protocol === "https:" ? "443" : "80");
-  if (pagePort === webPort) {
-    return `http://${loc.hostname}:${links.apiPort || 8787}`;
+
+  if (isLoopback(loc.hostname)) {
+    const webPort = String(links.webPort || 8081);
+    const pagePort = loc.port || (loc.protocol === "https:" ? "443" : "80");
+    if (pagePort === webPort) {
+      return `http://${loc.hostname}:${links.apiPort || 8787}`;
+    }
+    return `${loc.protocol}//${loc.hostname}:${links.apiPort || 8787}`;
   }
-  return `${loc.protocol}//${loc.host}/api`;
+
+  return PROD_API_URL;
 }
 
 export const API_URL = resolveApiUrl();
@@ -93,21 +150,22 @@ export async function writeToken(token) {
 }
 
 export async function api(path, { method = "GET", token, body } = {}) {
-  if (!API_URL) {
-    throw new Error("Нет адреса API. На компе запусти npm run go.");
-  }
+  const baseUrl = API_URL || PROD_API_URL;
+  const cleanPath = String(path || "").startsWith("/") ? String(path || "") : `/${String(path || "")}`;
   const headers = { "Content-Type": "application/json" };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  if (/ngrok/i.test(API_URL)) {
+  if (/ngrok/i.test(baseUrl)) {
     headers["ngrok-skip-browser-warning"] = "1";
   }
-  const response = await fetch(`${API_URL}${path}`, {
+
+  const response = await fetch(`${baseUrl}${cleanPath}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
+
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.error || "Не получилось связаться с сервером");
