@@ -25,7 +25,7 @@ const {
 const { sendCodeEmail } = require("./mail");
 const { readShareOrigin } = require("./share-url");
 const { settleStreak, shieldNoticeOpen, utcDay } = require("./streak");
-const { applyTimeZone, DEFAULT_TZ, todayOf } = require("./day");
+const { addDaysIso, applyTimeZone, DEFAULT_TZ, todayOf, weekStartOf } = require("./day");
 
 loadEnv();
 
@@ -354,23 +354,10 @@ function applyCheckinFeel(record, feel) {
   return null;
 }
 
-function weekStartUtc(iso) {
-  const day = new Date(`${iso}T00:00:00.000Z`);
-  if (Number.isNaN(day.getTime())) {
-    return utcDay();
-  }
-  const weekday = day.getUTCDay();
-  const back = weekday === 0 ? 6 : weekday - 1;
-  day.setUTCDate(day.getUTCDate() - back);
-  return day.toISOString().slice(0, 10);
-}
-
 function weekActivityCount(record) {
   ensureActivityDates(record);
-  const start = weekStartUtc(todayOf(record));
-  const endDate = new Date(`${start}T00:00:00.000Z`);
-  endDate.setUTCDate(endDate.getUTCDate() + 7);
-  const end = endDate.toISOString().slice(0, 10);
+  const start = weekStartOf(todayOf(record));
+  const end = addDaysIso(start, 7);
   const dates = Array.isArray(record.activityDates) ? record.activityDates : [];
   return dates.filter((day) => day >= start && day < end).length;
 }
@@ -463,7 +450,7 @@ function applyWeeklyReview(record, body) {
   if (!Number.isFinite(nextDays) || nextDays < 1 || nextDays > 7) {
     return "Дней на следующей неделе — от 1 до 7";
   }
-  const start = weekStartUtc(String(raw.weekStart || todayOf(record)));
+  const start = weekStartOf(String(raw.weekStart || todayOf(record)));
   const weightKg = Number(raw.weightKg);
   const weight =
     !raw.skippedWeight && Number.isFinite(weightKg) && weightKg >= 40 && weightKg <= 160
@@ -623,11 +610,22 @@ function minActivitySecOf(session) {
   return Math.max(1, Math.round(workSecondsOf(session) / 2));
 }
 
-function activityCounted(session, body) {
-  if (isSetLike(session)) {
-    return Number(body?.workSetsDone) >= minActivitySecOf(session);
+function activityNeedOf(session, body) {
+  const catalogNeed = minActivitySecOf(session);
+  const clientNeed = Number(body?.activityNeed);
+  if (!Number.isFinite(clientNeed) || clientNeed < 1) {
+    return catalogNeed;
   }
-  return Number(body?.elapsedSec) >= minActivitySecOf(session);
+  // Клиент считает порог по fitted-сессии (обычно >= каталога). Не даём занизить порог.
+  return Math.max(catalogNeed, Math.min(clientNeed, Math.max(catalogNeed * 4, clientNeed)));
+}
+
+function activityCounted(session, body) {
+  const need = activityNeedOf(session, body);
+  if (isSetLike(session)) {
+    return Number(body?.workSetsDone) >= need;
+  }
+  return Number(body?.elapsedSec) >= need;
 }
 
 function findActivitySession(record, sessionId, workouts) {
@@ -891,7 +889,10 @@ function scoreDaily(record) {
   if (!record.daily.shieldGranted && (allTasks || planDone || anyToday)) {
     record.freezesLeft = clamp((Number(record.freezesLeft) || 0) + 1, 0, 20);
     record.daily.shieldGranted = true;
-    record.dailyClearDays += 1;
+    // Счётчик «закрытых дней заданий» — только когда закрыты все три дейлика.
+    if (allTasks) {
+      record.dailyClearDays += 1;
+    }
     changed = true;
   }
   return changed;
@@ -1327,6 +1328,36 @@ function saveUser(record) {
   fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, "utf8");
 }
 
+/** Очередь записи карточки пользователя — без гонок lost-update между PATCH/GET. */
+const userWriteQueues = new Map();
+
+function withUserLock(userId, fn) {
+  const id = String(userId || "");
+  const prev = userWriteQueues.get(id) || Promise.resolve();
+  const run = prev.then(() => fn(), () => fn());
+  userWriteQueues.set(
+    id,
+    run.finally(() => {
+      if (userWriteQueues.get(id) === run) {
+        userWriteQueues.delete(id);
+      }
+    }),
+  );
+  return run;
+}
+
+function loadUserById(id) {
+  const file = userPath(id);
+  if (!fs.existsSync(file)) {
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 function findByEmail(email) {
   const needle = String(email || "").trim().toLowerCase();
   return listUsers().find((user) => user.email === needle) || null;
@@ -1392,14 +1423,30 @@ function bearer(req, queryToken) {
   }
   return queryToken || "";
 }
+function setCorsHeaders(req, res) {
+  const allowedOrigins = new Set([
+    "https://fitness-1-bn5m.onrender.com",
+    "http://localhost:8081",
+    "http://127.0.0.1:8081",
+  ]);
+  const origin = req.headers.origin;
+
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  } else {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  }
+
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+}
 
 const server = http.createServer(async (req, res) => {
+  setCorsHeaders(req, res);
+
   if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-      "Access-Control-Allow-Methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS",
-    });
+    res.writeHead(204);
     res.end();
     return;
   }
