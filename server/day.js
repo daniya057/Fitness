@@ -19,6 +19,27 @@ function todayOf(record, now) {
   return localDay(record?.timeZone || DEFAULT_TZ, now);
 }
 
+function addDaysIso(iso, days) {
+  const day = new Date(`${iso}T12:00:00.000Z`);
+  if (Number.isNaN(day.getTime())) {
+    return iso;
+  }
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+/** Понедельник недели для календарной даты YYYY-MM-DD (локальный день человека). */
+function weekStartOf(iso) {
+  const day = new Date(`${String(iso || "").slice(0, 10)}T12:00:00.000Z`);
+  if (Number.isNaN(day.getTime())) {
+    return localDay(DEFAULT_TZ);
+  }
+  const weekday = day.getUTCDay();
+  const back = weekday === 0 ? 6 : weekday - 1;
+  day.setUTCDate(day.getUTCDate() - back);
+  return day.toISOString().slice(0, 10);
+}
+
 function applyTimeZone(record, value) {
   const raw = String(value || "").trim();
   if (!raw || raw.length > 64 || !/^[A-Za-z0-9_+\-\/]+$/.test(raw)) {
@@ -35,5 +56,7 @@ module.exports = {
   DEFAULT_TZ,
   localDay,
   todayOf,
+  weekStartOf,
+  addDaysIso,
   applyTimeZone,
 };
