@@ -2164,7 +2164,12 @@ const server = http.createServer(async (req, res) => {
 
     send(res, 404, { error: "Нет такого маршрута" });
   } catch (error) {
-    send(res, 500, { error: "Сервер не смог сохранить данные" });
+    console.error("API error on", req.method, req.url, error);
+    send(res, 500, {
+      error: "Сервер не смог сохранить данные",
+      details: error && error.message ? error.message : String(error),
+    });
+
   }
 });
 
