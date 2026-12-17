@@ -148,8 +148,9 @@ export function PillButton({ label, onPress, tone = "ghost", disabled, wide = fa
   );
 }
 
-export function Field({ label, inputName, glass = false, secureTextEntry, ...props }) {
+export function Field({ label, inputName, glass = false, secureTextEntry, onFocus, onBlur, ...props }) {
   const [shown, setShown] = useState(false);
+  const [focused, setFocused] = useState(false);
   const secret = Boolean(secureTextEntry);
   const hidden = secret && !shown;
   return (
@@ -159,12 +160,26 @@ export function Field({ label, inputName, glass = false, secureTextEntry, ...pro
         <TextInput
           className={`rounded-2xl px-4 text-[16px] ${glass ? "text-white" : "bg-card text-ink"}`}
           placeholderTextColor={glass ? "#8A8A8A" : "#9E9E9E"}
+          selectionColor={glass ? getPalette().accent : LIGHT_ACCENT}
           style={[
             { minHeight: 48, paddingVertical: 12, paddingRight: secret ? 52 : 16 },
-            glass ? glassStyle({ variant: "fill", borderRadius: 16 }) : null,
+            glass ? glassStyle({ variant: "fill", borderRadius: 16 }) : { borderWidth: 1, borderColor: "transparent" },
+            focused
+              ? glass
+                ? { borderColor: "rgba(143,220,184,0.6)", backgroundColor: "rgba(255,255,255,0.09)" }
+                : { borderColor: LIGHT_ACCENT }
+              : null,
           ]}
           nativeID={inputName}
           secureTextEntry={hidden}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
           {...(inputName ? { name: inputName } : {})}
           {...props}
         />

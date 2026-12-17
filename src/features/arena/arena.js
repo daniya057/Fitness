@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Shield, Sun, Sunset } from "lucide-react-native";
+import { Check, Shield, Sun, Sunset } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -308,7 +308,9 @@ export default function ArenaScreen() {
                       borderColor: on ? getPalette().bar : getPalette().faint,
                       backgroundColor: on ? getPalette().bar : "transparent",
                     }}
-                  />
+                  >
+                    {on ? <Check size={20} color="#10201A" strokeWidth={3} /> : null}
+                  </View>
                   <View className="flex-1 py-3">
                     <Text className="text-[15px] font-semibold" style={{ color: on ? getPalette().accent : "#F2FAF6" }}>
                       {task.title}

@@ -57,7 +57,8 @@ export function BodyTuneCard() {
 
   return (
     <View className="mb-5 rounded-[24px] px-5 py-5" style={glassStyle({ borderRadius: 24 })}>
-      <Text className="text-[18px] font-semibold text-white">Ориентир калорий</Text>
+      <Text className="text-[11px] font-medium tracking-[1px] text-white/55">НОРМА</Text>
+      <Text className="mt-1 text-[18px] font-semibold text-white">Ориентир калорий</Text>
       <Text className="mt-1 text-[13px] leading-5 text-white/55">
         Пол, рост и дата рождения — чтобы норма была про тебя, не средняя две тысячи.
       </Text>

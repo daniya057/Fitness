@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { lightTap } from "../../lib/haptics";
-import { Field, PrimaryButton, SectionLabel, TextLink } from "../../ui/kit";
+import { Field, PrimaryButton, ScreenHeader, SectionLabel, TextLink } from "../../ui/kit";
 import { glassStyle } from "../../ui/Glass";
 import { getPalette } from "../../ui/theme";
 import { AvatarBadge } from "../avatar/AvatarBadge";
@@ -204,9 +204,10 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="mt-2 rounded-[24px] px-6 py-7" style={glassStyle({ borderRadius: 24 })}>
+        <ScreenHeader glass title="Профиль" />
+        <View className="rounded-[24px] px-6 py-7" style={glassStyle({ borderRadius: 24 })}>
           <Text className="text-[12px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
-            Профиль
+            Аккаунт
           </Text>
           <View className="mt-4 flex-row items-center">
             <AvatarBadge user={user} size="lg" />

@@ -104,11 +104,14 @@ export default function TabsLayout() {
                     strokeWidth={active ? 2.2 : 1.7}
                     fill={active && tab.href === "/" ? color : "none"}
                   />
-                  {active ? (
-                    <Text className="mt-1 text-[11px] font-semibold" numberOfLines={1} style={{ color }}>
-                      {tab.label}
-                    </Text>
-                  ) : null}
+                  {/* Подпись есть всегда, чтобы высота бара не прыгала между экранами. */}
+                  <Text
+                    className="mt-1 text-[10px] font-semibold leading-[13px]"
+                    numberOfLines={1}
+                    style={{ color, opacity: active ? 1 : 0 }}
+                  >
+                    {tab.label}
+                  </Text>
                 </Pressable>
               );
             })}

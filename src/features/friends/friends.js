@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { X } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBackClose } from "../../lib/back";
@@ -9,7 +10,7 @@ import { glassStyle } from "../../ui/Glass";
 import { AvatarBadge } from "../avatar/AvatarBadge";
 import { ProfileChip } from "../avatar/ProfileChip";
 import { useAuth } from "../auth/AuthContext";
-import { checkinSkipped } from "../checkins/skip";
+import { checkinSkipped, skipCheckin } from "../checkins/skip";
 import { NudgeBanner } from "./NudgeBanner";
 import { StreakMark } from "./StreakMark";
 import { copyInviteLink, inviteLink, shareInviteLink, useInviteOrigin } from "./invite";
@@ -72,7 +73,7 @@ function RequestCard({ person, onAccept, onDecline, busy }) {
   );
 }
 
-function InviteSheet({ userId, origin, onLater, onCopied }) {
+function InviteSheet({ userId, origin, onLater, onCopied, onClose }) {
   const [hint, setHint] = useState("");
   const [busy, setBusy] = useState("");
   const link = inviteLink(userId, origin);
@@ -106,15 +107,37 @@ function InviteSheet({ userId, origin, onLater, onCopied }) {
   return (
     <View
       className="px-5 py-5"
-      style={glassStyle({ variant: "fill", borderRadius: 28 })}
+      style={glassStyle({
+        variant: "fill",
+        borderRadius: 28,
+        backgroundColor: "rgba(10, 24, 19, 0.97)",
+        borderColor: "rgba(255,255,255,0.16)",
+      })}
     >
-      <Text className="text-[20px] font-semibold text-white">Позови друга</Text>
+      <View className="flex-row items-start justify-between" style={{ gap: 12 }}>
+        <Text className="flex-1 text-[20px] font-semibold text-white">Позови друга</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Закрыть"
+          onPress={onClose}
+          hitSlop={8}
+          className="h-9 w-9 items-center justify-center rounded-full"
+          style={{ backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" }}
+        >
+          <X size={18} color="rgba(255,255,255,0.7)" strokeWidth={2} />
+        </Pressable>
+      </View>
       <Text className="mt-2 text-[14px] leading-5 text-white/60">
         Скинь ссылку. Он откроет и отправит заявку — ты примешь её здесь.
       </Text>
-      <Text selectable className="mt-3 text-[12px] leading-5 text-white/45">
-        {link}
-      </Text>
+      <View
+        className="mt-3 rounded-[14px] px-3 py-2.5"
+        style={{ backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}
+      >
+        <Text selectable numberOfLines={1} ellipsizeMode="middle" className="text-[12px] leading-5 text-white/55">
+          {link}
+        </Text>
+      </View>
       <View className="mt-4">
         <PrimaryButton label={busy === "copy" ? "Секунду" : hint === "Ссылка скопирована" ? "Скопировано" : "Скопировать ссылку"} onPress={copy} />
       </View>
@@ -387,7 +410,7 @@ export default function FriendsScreen() {
             bottom: 0,
             left: 0,
             zIndex: 40,
-            backgroundColor: "rgba(4, 12, 10, 0.58)",
+            backgroundColor: "rgba(4, 12, 10, 0.82)",
           }}
           contentContainerStyle={{
             flexGrow: 1,
@@ -399,7 +422,16 @@ export default function FriendsScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <InviteSheet userId={user?.id} origin={origin} onLater={later} onCopied={() => setHint("Ссылка скопирована")} />
+          <InviteSheet
+            userId={user?.id}
+            origin={origin}
+            onLater={later}
+            onCopied={() => setHint("Ссылка скопирована")}
+            onClose={() => {
+              skipCheckin("invite", user?.id);
+              setSheet(false);
+            }}
+          />
         </ScrollView>
       ) : null}
     </View>
