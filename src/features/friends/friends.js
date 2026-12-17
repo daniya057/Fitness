@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBackClose } from "../../lib/back";
 import { lightTap } from "../../lib/haptics";
 import { Field, GhostButton, PillButton, PrimaryButton, ScreenHeader } from "../../ui/kit";
 import { glassStyle } from "../../ui/Glass";
@@ -145,6 +146,7 @@ export default function FriendsScreen() {
   const [sheet, setSheet] = useState(false);
   const [searching, setSearching] = useState(false);
   const origin = useInviteOrigin();
+  useBackClose(() => setSheet(false), sheet);
   const known = new Set(friends.map((item) => item.id));
   const waiting = new Set(outgoing);
   const incomingIds = new Set(incoming.map((item) => item.id));
@@ -392,7 +394,7 @@ export default function FriendsScreen() {
             justifyContent: "flex-end",
             paddingHorizontal: 22,
             paddingTop: 24,
-            paddingBottom: 18,
+            paddingBottom: Math.max(insets.bottom, 18) + 12,
           }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

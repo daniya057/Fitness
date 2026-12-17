@@ -26,7 +26,7 @@ export default function TabsLayout() {
   const [barWidth, setBarWidth] = useState(0);
   const pillX = useSharedValue(0);
   const foundIndex = TABS.findIndex((tab) => tab.match(pathname));
-  const activeIndex = foundIndex < 0 ? 0 : foundIndex;
+  const activeIndex = foundIndex;
 
   useEffect(() => {
     lockPortrait()?.catch?.(() => {});
@@ -36,7 +36,7 @@ export default function TabsLayout() {
   }, []);
 
   useEffect(() => {
-    if (!barWidth) {
+    if (!barWidth || activeIndex < 0) {
       return;
     }
     const inner = Math.max(0, barWidth - 8);
@@ -64,7 +64,7 @@ export default function TabsLayout() {
             style={glassStyle({ borderRadius: 28, backgroundColor: "rgba(16, 28, 24, 0.5)" })}
             onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
           >
-            {tabWidth ? (
+            {tabWidth && activeIndex >= 0 ? (
               <Animated.View
                 pointerEvents="none"
                 style={[

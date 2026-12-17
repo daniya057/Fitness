@@ -6,32 +6,40 @@ import { getPalette } from "../../ui/theme";
 export function ValueSlider({ label, value, min, max, step, unit, onChange, bare = false, glass = false }) {
   const [width, setWidth] = useState(1);
   const lastHaptic = useRef(0);
+  const live = useRef({});
+  live.current = { width, min, max, step, value, onChange };
   const ratio = Math.max(0, Math.min(1, (value - min) / (max - min || 1)));
 
   const applyX = (x) => {
-    const t = Math.max(0, Math.min(1, x / width));
-    const raw = min + t * (max - min);
-    const snapped = Math.round(raw / step) * step;
-    const next = Math.max(min, Math.min(max, Number(snapped.toFixed(1))));
-    if (next !== value) {
+    const s = live.current;
+    const t = Math.max(0, Math.min(1, x / (s.width || 1)));
+    const raw = s.min + t * (s.max - s.min);
+    const snapped = Math.round(raw / s.step) * s.step;
+    const next = Math.max(s.min, Math.min(s.max, Number(snapped.toFixed(1))));
+    if (next !== s.value) {
       const now = Date.now();
       if (now - lastHaptic.current > 90) {
         lastHaptic.current = now;
         lightTap();
       }
-      onChange(next);
+      s.onChange(next);
     }
   };
+  const applyRef = useRef(applyX);
+  applyRef.current = applyX;
 
   const pan = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
-        onPanResponderGrant: (event) => applyX(event.nativeEvent.locationX),
-        onPanResponderMove: (event) => applyX(event.nativeEvent.locationX),
+        // Вертикальный скролл страницы должен забирать жест себе.
+        onPanResponderTerminationRequest: () => true,
+        onShouldBlockNativeResponder: () => false,
+        onPanResponderGrant: (event) => applyRef.current(event.nativeEvent.locationX),
+        onPanResponderMove: (event) => applyRef.current(event.nativeEvent.locationX),
       }),
-    [width, min, max, step, value]
+    []
   );
 
   const pretty = Number.isInteger(step) ? String(Math.round(value)) : value.toFixed(1);
@@ -46,14 +54,21 @@ export function ValueSlider({ label, value, min, max, step, unit, onChange, bare
           </Text>
         </View>
       )}
-      <View className="h-10 justify-center" onLayout={(event) => setWidth(event.nativeEvent.layout.width)} {...pan.panHandlers}>
-        <View className={`h-[8px] overflow-hidden rounded-full ${glass ? "" : "bg-card"}`} style={glass ? { backgroundColor: "rgba(255,255,255,0.12)" } : undefined}>
+      <View className="h-10 justify-center" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+        <View
+          pointerEvents="none"
+          className={`h-[8px] overflow-hidden rounded-full ${glass ? "" : "bg-card"}`}
+          style={glass ? { backgroundColor: "rgba(255,255,255,0.12)" } : undefined}
+        >
           <View className="h-full rounded-full bg-accent" style={{ width: `${ratio * 100}%`, backgroundColor: glass ? getPalette().bar : undefined }} />
         </View>
         <View
+          pointerEvents="none"
           className={`absolute h-6 w-6 rounded-full border-2 border-accent ${glass ? "" : "bg-canvas"}`}
           style={{ left: Math.max(0, ratio * width - 12), backgroundColor: glass ? getPalette().bg : undefined, borderColor: glass ? getPalette().bar : undefined }}
         />
+        {/* Прозрачный слой поверх: координаты касания всегда считаются от всего ползунка. */}
+        <View className="absolute inset-0" {...pan.panHandlers} />
       </View>
     </View>
   );

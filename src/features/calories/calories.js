@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, ScrollView, Text, TextInput, View } from "react-native";
+import { Modal, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScanLine } from "lucide-react-native";
-import { PillButton, PrimaryButton, ScreenHeader, SectionLabel } from "../../ui/kit";
+import { GhostButton, PillButton, PrimaryButton, ScreenHeader, SectionLabel } from "../../ui/kit";
 import { SoftPress } from "../../ui/SoftPress";
 import { glassStyle } from "../../ui/Glass";
 import { getPalette } from "../../ui/theme";
@@ -119,6 +119,7 @@ export default function CaloriesScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [scanOpen, setScanOpen] = useState(false);
+  const [repeat, setRepeat] = useState(null);
   const [moreCats, setMoreCats] = useState(false);
   const [remote, setRemote] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -175,8 +176,10 @@ export default function CaloriesScreen() {
     setError("");
     try {
       await patch({ fuelLog: { date: today, items: nextItems } });
+      return true;
     } catch (err) {
       setError(err.message || "Не вышло сохранить дневник");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -214,20 +217,33 @@ export default function CaloriesScreen() {
     setTimeout(scrollToPortion, 60);
   };
 
-  const addFood = (food, portionGrams) => {
+  const appendFood = async (food, portionGrams, onDone) => {
+    const saved = await saveItems([...items, makeLogItem(food, portionGrams)]);
+    if (saved) {
+      onDone?.();
+    }
+  };
+
+  const addFood = (food, portionGrams, onDone) => {
     if (!food || busy) {
       return;
     }
-    const next = () => saveItems([...items, makeLogItem(food, portionGrams)]);
     const same = items.some((item) => item.foodId === food.id);
     if (same) {
-      Alert.alert("Уже в дневнике", "Добавить ещё раз?", [
-        { text: "Отмена", style: "cancel" },
-        { text: "Добавить", onPress: next },
-      ]);
+      // Alert.alert на вебе ничего не показывает и не вызывает кнопки — своё окно.
+      setRepeat({ food, portionGrams, onDone });
       return;
     }
-    next();
+    appendFood(food, portionGrams, onDone);
+  };
+
+  const confirmRepeat = () => {
+    const pending = repeat;
+    if (!pending || busy) {
+      return;
+    }
+    setRepeat(null);
+    appendFood(pending.food, pending.portionGrams, pending.onDone);
   };
 
   const removeItem = (id) => {
@@ -331,11 +347,12 @@ export default function CaloriesScreen() {
               <PrimaryButton
                 label="В дневник"
                 busy={busy}
-                onPress={() => {
-                  addFood(picked, grams);
-                  setPicked(null);
-                  setQuery("");
-                }}
+                onPress={() =>
+                  addFood(picked, grams, () => {
+                    setPicked(null);
+                    setQuery("");
+                  })
+                }
               />
             </View>
           ) : null}
@@ -408,6 +425,30 @@ export default function CaloriesScreen() {
           }}
         />
       ) : null}
+      <Modal transparent statusBarTranslucent animationType="fade" visible={Boolean(repeat)} onRequestClose={() => setRepeat(null)}>
+        <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: "rgba(0,0,0,0.55)" }}>
+          <View
+            style={{
+              width: "100%",
+              maxWidth: 360,
+              ...glassStyle({ borderRadius: 28, backgroundColor: "rgba(10, 26, 20, 0.96)" }),
+              paddingHorizontal: 22,
+              paddingVertical: 24,
+            }}
+          >
+            <Text className="text-[20px] font-semibold text-white">Уже в дневнике</Text>
+            <Text className="mt-2 text-[14px] leading-5 text-white/60">
+              Добавить «{repeat?.food?.name || "этот продукт"}» ещё раз?
+            </Text>
+            <View className="mt-5">
+              <PrimaryButton label="Добавить" onPress={confirmRepeat} busy={busy} />
+            </View>
+            <View className="mt-2">
+              <GhostButton glass label="Отмена" onPress={() => setRepeat(null)} />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

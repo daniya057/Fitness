@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Minus, Plus, X } from "lucide-react-native";
 import { lightTap } from "../../lib/haptics";
+import { useBackClose } from "../../lib/back";
 import { Field, GhostButton, PrimaryButton, ScreenHeader } from "../../ui/kit";
 import { SoftPress } from "../../ui/SoftPress";
 import { glassStyle } from "../../ui/Glass";
@@ -47,6 +48,7 @@ function Qty({ label, value, min, max, onChange }) {
 export function CustomEditor({ onClose }) {
   const insets = useSafeAreaInsets();
   const { patch } = useAuth();
+  useBackClose(onClose);
   const titles = useMemo(() => catalogMoveTitles(), []);
   const [name, setName] = useState("Моя тренировка");
   const [query, setQuery] = useState("");

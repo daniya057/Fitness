@@ -1,10 +1,19 @@
 import { utcDay } from "../calories/foods";
+import { hydrateKeys, readKey, writeKey } from "../../lib/persist";
 
 const KEY = "fitness-checkin-skip";
+const DEFAULTS = {
+  daily: "",
+  weekly: "",
+  nudge: "",
+  dailyHome: "",
+  weeklyHome: "",
+  invite: "",
+};
 
 function readStore() {
   try {
-    const raw = globalThis.localStorage?.getItem(KEY);
+    const raw = readKey(KEY);
     if (!raw) {
       return {};
     }
@@ -17,21 +26,17 @@ function readStore() {
 
 function writeStore(next) {
   try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(next));
+    writeKey(KEY, JSON.stringify(next));
   } catch {
     // без хранилища «позже» живёт до перезагрузки
   }
 }
 
-let later = {
-  daily: "",
-  weekly: "",
-  nudge: "",
-  dailyHome: "",
-  weeklyHome: "",
-  invite: "",
-  ...readStore(),
-};
+let later = { ...DEFAULTS, ...readStore() };
+
+hydrateKeys(KEY).then(() => {
+  later = { ...DEFAULTS, ...readStore() };
+});
 
 function stamp(userId, day) {
   return `${userId || ""}:${day || utcDay()}`;

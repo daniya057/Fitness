@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Shield, Sun, Sunset } from "lucide-react-native";
 import { useRouter } from "expo-router";
@@ -64,29 +64,35 @@ function weightProgress(weight) {
 }
 
 function WeightFill({ progress }) {
+  const [width, setWidth] = useState(0);
   const scale = useSharedValue(0);
 
   useEffect(() => {
     scale.value = withTiming(Math.max(0, Math.min(1, progress)), { duration: 900, easing: Easing.out(Easing.cubic) });
   }, [progress, scale]);
 
+  // Сдвигаем полосу влево внутри обрезающего контейнера: работает и в вебе, и на телефоне.
   const style = useAnimatedStyle(() => ({
-    transform: [{ scaleX: scale.value }],
+    transform: [{ translateX: -(1 - scale.value) * width }],
   }));
 
   return (
-    <Animated.View
-      style={[
-        {
-          height: 12,
-          width: "100%",
-          borderRadius: 999,
-          backgroundColor: getPalette().bar,
-          transformOrigin: "left center",
-        },
-        style,
-      ]}
-    />
+    <View
+      style={{ height: "100%", width: "100%" }}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
+      <Animated.View
+        style={[
+          {
+            height: "100%",
+            width: "100%",
+            borderRadius: 999,
+            backgroundColor: getPalette().bar,
+          },
+          style,
+        ]}
+      />
+    </View>
   );
 }
 

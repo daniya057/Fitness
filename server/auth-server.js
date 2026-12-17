@@ -45,7 +45,7 @@ const {
 } = require("./admin-lib");
 
 const RESET_MS = 15 * 60 * 1000;
-const PORT = Number(process.env.AUTH_PORT) || LINKS.apiPort;
+const PORT = Number(process.env.AUTH_PORT) || Number(process.env.PORT) || LINKS.apiPort;
 const USERS_DIR = path.join(__dirname, "..", "data", "users");
 const ACHIEVEMENTS_PATH = path.join(__dirname, "..", "data", "content", "achievements.json");
 const WORKOUTS_PATH = path.join(__dirname, "..", "data", "content", "workouts.json");

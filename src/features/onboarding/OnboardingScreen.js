@@ -213,7 +213,12 @@ export default function OnboardingScreen({ extra = false }) {
     <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: getPalette().bg }}>
       <StatusBar style="light" />
       <AmbientWash />
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 36 }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 36 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <SectionLabel glass>
           Шаг {index + 1} из {total}
         </SectionLabel>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBackClose } from "../../lib/back";
 import { SoftPress } from "../../ui/SoftPress";
 import { ctaFill } from "../../ui/cta";
 import { GhostButton } from "../../ui/kit";
@@ -114,12 +115,20 @@ export function SessionPlayer() {
   const hintOpen = Boolean(hintTitle);
   const live = !hintOpen && (prep > 0 || running);
 
+  useBackClose(close);
+
   useEffect(() => {
+    const touch = useSession.getState().touch;
     if (!live) {
       return undefined;
     }
-    const timer = setInterval(() => tick(), 1000);
-    return () => clearInterval(timer);
+    // Отсчёт по Date.now(): в фоне и с погашенным экраном таймер не отстаёт.
+    touch();
+    const timer = setInterval(() => tick(), 250);
+    return () => {
+      touch();
+      clearInterval(timer);
+    };
   }, [live, tick]);
 
   useEffect(() => {
@@ -170,7 +179,13 @@ export function SessionPlayer() {
 
   return (
     <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: "transparent" }}>
-      <View className="flex-1 px-6 pb-8">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}
+      >
         <View className="flex-row items-center justify-between pt-2">
           <SoftPress
             onPress={close}
@@ -361,7 +376,7 @@ export function SessionPlayer() {
             )}
           </View>
         )}
-      </View>
+      </ScrollView>
       <MoveHintModal title={hintTitle} onClose={() => setHintTitle("")} />
     </View>
   );

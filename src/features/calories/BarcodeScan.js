@@ -1,28 +1,123 @@
 import { useEffect, useRef, useState } from "react";
-import { Platform, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { CameraView, useCameraPermissions } from "expo-camera";
+import { useBackClose } from "../../lib/back";
 import { GhostButton, PrimaryButton } from "../../ui/kit";
 import { glassStyle } from "../../ui/Glass";
 import { cleanBarcode, lookupBarcode } from "./barcode";
 
+const BARCODE_TYPES = ["ean13", "ean8", "upc_a", "upc_e", "code128"];
+const native = Platform.OS !== "web";
+
 export function BarcodeScan({ onClose, onFood }) {
   const hostRef = useRef(null);
+  const [, requestPermission] = useCameraPermissions();
   const [digits, setDigits] = useState("");
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("Наведи камеру на штрихкод или введи цифры.");
   const [error, setError] = useState("");
+  const [camState, setCamState] = useState("starting");
 
   const onFoodRef = useRef(onFood);
   onFoodRef.current = onFood;
+  const lockedRef = useRef(false);
+  const lastHitRef = useRef({ code: "", at: 0 });
+
+  useBackClose(onClose);
+
+  const lookup = async (raw) => {
+    if (lockedRef.current) {
+      return;
+    }
+    const code = cleanBarcode(raw);
+    if (!code) {
+      return;
+    }
+    const now = Date.now();
+    if (lastHitRef.current.code === code && now - lastHitRef.current.at < 2200) {
+      return;
+    }
+    lastHitRef.current = { code, at: now };
+    lockedRef.current = true;
+    setDigits(code);
+    setBusy(true);
+    setError("");
+    try {
+      const food = await lookupBarcode(code);
+      lockedRef.current = false;
+      setBusy(false);
+      onFoodRef.current(food);
+    } catch (err) {
+      lockedRef.current = false;
+      setBusy(false);
+      setError(err.message || "Не нашли в базе, поищи названием");
+    }
+  };
+  const lookupRef = useRef(lookup);
+  lookupRef.current = lookup;
+
+  const askPermission = () => {
+    setCamState("starting");
+    return requestPermission()
+      .then((result) => {
+        if (result?.granted) {
+          setCamState("ready");
+          setHint("Наведи на штрихкод — код подхватится сам.");
+          return;
+        }
+        setCamState("denied");
+        setHint("Нет доступа к камере. Разреши её или введи цифры с пачки.");
+      })
+      .catch(() => {
+        setCamState("error");
+        setHint("Камера недоступна. Введи цифры с пачки.");
+      });
+  };
 
   useEffect(() => {
+    if (!native) {
+      return undefined;
+    }
+    let alive = true;
+    requestPermission()
+      .then((result) => {
+        if (!alive) {
+          return;
+        }
+        if (result?.granted) {
+          setCamState("ready");
+          setHint("Наведи на штрихкод — код подхватится сам.");
+        } else {
+          setCamState("denied");
+          setHint("Нет доступа к камере. Разреши её или введи цифры с пачки.");
+        }
+      })
+      .catch(() => {
+        if (alive) {
+          setCamState("error");
+          setHint("Камера недоступна. Введи цифры с пачки.");
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (native) {
+      return undefined;
+    }
     const node = hostRef.current;
     if (!node || typeof document === "undefined") {
+      setCamState("error");
       setHint("Камера недоступна. Введи цифры с пачки.");
       return undefined;
     }
 
+    setCamState("starting");
     const video = document.createElement("video");
     video.setAttribute("playsinline", "true");
+    video.setAttribute("webkit-playsinline", "true");
     video.setAttribute("autoplay", "true");
     video.setAttribute("muted", "true");
     video.style.width = "100%";
@@ -32,7 +127,7 @@ export function BarcodeScan({ onClose, onFood }) {
     node.appendChild(video);
 
     let controls = null;
-    let locked = false;
+    let cancelled = false;
 
     const stop = () => {
       try {
@@ -43,27 +138,6 @@ export function BarcodeScan({ onClose, onFood }) {
       controls = null;
       video.remove();
     };
-
-    const lookup = async (code) => {
-      if (locked) {
-        return;
-      }
-      locked = true;
-      setBusy(true);
-      setError("");
-      try {
-        const food = await lookupBarcode(code);
-        stop();
-        onFoodRef.current(food);
-      } catch (err) {
-        locked = false;
-        setError(err.message || "Не нашли в базе, поищи названием");
-      } finally {
-        setBusy(false);
-      }
-    };
-
-    let cancelled = false;
 
     (async () => {
       try {
@@ -86,15 +160,21 @@ export function BarcodeScan({ onClose, onFood }) {
           video,
           (result) => {
             if (result) {
-              const raw = result.getText();
-              setDigits(cleanBarcode(raw));
-              lookup(raw);
+              lookupRef.current(result.getText());
             }
           }
         );
+        if (cancelled) {
+          stop();
+          return;
+        }
+        setCamState("ready");
         setHint("Наведи на штрихкод — код подхватится сам.");
       } catch {
-        setHint("Нет доступа к камере. Разреши её или введи цифры. Нужен https (ссылка share).");
+        if (!cancelled) {
+          setCamState("error");
+          setHint("Нет доступа к камере. Разреши её или введи цифры. Нужен https (ссылка share).");
+        }
       }
     })();
 
@@ -105,46 +185,66 @@ export function BarcodeScan({ onClose, onFood }) {
   }, []);
 
   const search = async () => {
-    setError("");
-    setBusy(true);
-    try {
-      const food = await lookupBarcode(digits);
-      onFood(food);
-    } catch (err) {
-      setError(err.message || "Не нашли в базе, поищи названием");
-    } finally {
-      setBusy(false);
-    }
+    await lookup(digits);
   };
 
+  const showCamera = native ? camState === "ready" : camState === "ready" || camState === "starting";
+
   return (
-    <View className="absolute inset-0 z-20 justify-end bg-ink/50">
-      <View className="rounded-t-[28px] px-5 pb-8 pt-5" style={glassStyle({ borderRadius: 28, backgroundColor: "rgba(7,20,15,0.94)" })}>
-        <Text className="text-[20px] font-semibold text-white">Сканер</Text>
-        {Platform.OS === "web" ? (
-          <Text className="mt-2 text-[13px] leading-5 text-white/60">
-            На телефоне камера ловит код лучше. Здесь можно ввести цифры с пачки.
-          </Text>
-        ) : null}
-        <Text className="mt-2 text-[13px] leading-5 text-white/60">{hint}</Text>
-        <View ref={hostRef} className="mt-4 h-[220px] overflow-hidden rounded-[22px]" style={{ backgroundColor: "rgba(255,255,255,0.06)" }} />
-        <TextInput
-          value={digits}
-          onChangeText={(value) => setDigits(cleanBarcode(value))}
-          keyboardType="number-pad"
-          placeholder="Цифры с пачки"
-          placeholderTextColor="#8A8A8A"
-          className="mt-4 rounded-2xl px-4 text-[16px] text-white"
-          style={[glassStyle({ variant: "fill", borderRadius: 16 }), { minHeight: 48 }]}
-        />
-        {error ? <Text className="mt-3 text-[13px] text-accent">{error}</Text> : null}
-        <View className="mt-5">
-          <PrimaryButton label="Найти" onPress={search} busy={busy} disabled={digits.length < 8} />
-        </View>
-        <View className="mt-3">
-          <GhostButton glass label="Закрыть" onPress={onClose} />
-        </View>
+    <KeyboardAvoidingView
+      className="absolute inset-0 z-20 justify-end bg-ink/50"
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View
+        className="rounded-t-[28px]"
+        style={[glassStyle({ borderRadius: 28, backgroundColor: "rgba(7,20,15,0.94)" }), { maxHeight: "94%" }]}
+      >
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, paddingTop: 20 }}
+        >
+          <Text className="text-[20px] font-semibold text-white">Сканер</Text>
+          <Text className="mt-2 text-[13px] leading-5 text-white/60">{hint}</Text>
+          {showCamera ? (
+            <View
+              ref={hostRef}
+              className="mt-4 h-[220px] overflow-hidden rounded-[22px]"
+              style={{ backgroundColor: "rgba(255,255,255,0.06)" }}
+            >
+              {native ? (
+                <CameraView
+                  style={{ flex: 1 }}
+                  facing="back"
+                  barcodeScannerSettings={{ barcodeTypes: BARCODE_TYPES }}
+                  onBarcodeScanned={({ data }) => lookupRef.current(data)}
+                />
+              ) : null}
+            </View>
+          ) : null}
+          {native && (camState === "denied" || camState === "error") ? (
+            <View className="mt-4">
+              <GhostButton glass label="Разрешить камеру" onPress={askPermission} />
+            </View>
+          ) : null}
+          <TextInput
+            value={digits}
+            onChangeText={(value) => setDigits(cleanBarcode(value))}
+            keyboardType="number-pad"
+            placeholder="Цифры с пачки"
+            placeholderTextColor="#8A8A8A"
+            className="mt-4 rounded-2xl px-4 text-[16px] text-white"
+            style={[glassStyle({ variant: "fill", borderRadius: 16 }), { minHeight: 48 }]}
+          />
+          {error ? <Text className="mt-3 text-[13px] text-accent">{error}</Text> : null}
+          <View className="mt-5">
+            <PrimaryButton label="Найти" onPress={search} busy={busy} disabled={digits.length < 8} />
+          </View>
+          <View className="mt-3">
+            <GhostButton glass label="Закрыть" onPress={onClose} />
+          </View>
+        </ScrollView>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

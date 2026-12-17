@@ -19,6 +19,8 @@
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "expo": "^57.0.24",
+    "expo-camera": "~57.0.6",
+    "expo-clipboard": "~57.0.2",
     "expo-constants": "^57.0.19",
     "expo-haptics": "^57.0.3",
     "expo-image-picker": "~57.0.20",

@@ -11,6 +11,10 @@ function autoRun(step, session) {
   return Boolean(step) && !isTapSet(step, session);
 }
 
+function started(running) {
+  return running ? Date.now() : 0;
+}
+
 export const useSession = create((set, get) => ({
   session: null,
   steps: [],
@@ -21,9 +25,11 @@ export const useSession = create((set, get) => ({
   prep: 0,
   running: false,
   finished: false,
+  lastAt: 0,
 
   open(session) {
     const steps = buildPlaylist(session);
+    const prep = steps.length > 0 ? PREP_SEC : 0;
     set({
       session,
       steps,
@@ -31,9 +37,10 @@ export const useSession = create((set, get) => ({
       remaining: steps[0] ? steps[0].sec : 0,
       elapsed: 0,
       workDone: 0,
-      prep: steps.length > 0 ? PREP_SEC : 0,
+      prep,
       running: false,
       finished: false,
+      lastAt: prep > 0 ? Date.now() : 0,
     });
   },
 
@@ -48,26 +55,43 @@ export const useSession = create((set, get) => ({
       prep: 0,
       running: false,
       finished: false,
+      lastAt: 0,
     });
   },
 
-  play() {
-    if (!get().steps.length || get().finished) {
+  // Сдвигает точку отсчёта без списания времени: пауза на время справки или сворачивания.
+  touch() {
+    const state = get();
+    if (state.finished) {
       return;
     }
-    set({ running: true });
+    if (state.prep > 0 || state.running) {
+      set({ lastAt: Date.now() });
+    }
+  },
+
+  play() {
+    const state = get();
+    if (!state.steps.length || state.finished || state.running) {
+      return;
+    }
+    set({ running: true, lastAt: Date.now() });
   },
 
   pause() {
-    set({ running: false });
+    if (!get().running) {
+      return;
+    }
+    set({ running: false, lastAt: 0 });
   },
 
   skipPrep() {
-    if (get().prep <= 0 || get().finished) {
+    const { prep, steps, index, session, finished } = get();
+    if (prep <= 0 || finished) {
       return;
     }
-    const { steps, index, session } = get();
-    set({ prep: 0, running: autoRun(steps[index], session) });
+    const running = autoRun(steps[index], session);
+    set({ prep: 0, running, lastAt: started(running) });
   },
 
   skip() {
@@ -76,15 +100,17 @@ export const useSession = create((set, get) => ({
       return;
     }
     if (prep > 0) {
-      set({ prep: 0, running: autoRun(steps[index], session) });
+      const running = autoRun(steps[index], session);
+      set({ prep: 0, running, lastAt: started(running) });
       return;
     }
     const next = index + 1;
     if (next >= steps.length) {
-      set({ running: false, finished: true, remaining: 0, index: steps.length - 1 });
+      set({ running: false, finished: true, remaining: 0, index: steps.length - 1, lastAt: 0 });
       return;
     }
-    set({ index: next, remaining: steps[next].sec, running: autoRun(steps[next], session) });
+    const running = autoRun(steps[next], session);
+    set({ index: next, remaining: steps[next].sec, running, lastAt: started(running) });
   },
 
   completeWork() {
@@ -97,50 +123,109 @@ export const useSession = create((set, get) => ({
     const elapsed = (Number(get().elapsed) || 0) + (step && step.kind !== "rest" ? Math.max(0, Number(step.sec) || 0) : 0);
     const next = index + 1;
     if (next >= steps.length) {
-      set({ running: false, finished: true, remaining: 0, workDone, elapsed });
+      set({ running: false, finished: true, remaining: 0, workDone, elapsed, lastAt: 0 });
       return;
     }
+    const running = autoRun(steps[next], session);
     set({
       index: next,
       remaining: steps[next].sec,
       workDone,
       elapsed,
-      running: autoRun(steps[next], session),
+      running,
+      lastAt: started(running),
     });
   },
 
+  // Таймер идёт по реальным часам: в фоне и с погашенным экраном не отстаёт.
   tick() {
     const state = get();
     if (state.finished) {
       return;
     }
-    if (state.prep > 0) {
-      const prep = state.prep - 1;
-      set(prep > 0 ? { prep } : { prep: 0, running: autoRun(state.steps[state.index], state.session) });
+    const now = Date.now();
+    const active = state.prep > 0 || state.running;
+    if (!active) {
+      if (state.lastAt) {
+        set({ lastAt: 0 });
+      }
       return;
     }
-    if (!state.running) {
+    if (!state.lastAt) {
+      set({ lastAt: now });
       return;
     }
-    const step = state.steps[state.index];
-    const workTick = step && step.kind !== "rest" ? 1 : 0;
-    const elapsed = (Number(state.elapsed) || 0) + workTick;
-    if (state.remaining > 1) {
-      set({ remaining: state.remaining - 1, elapsed });
+    const delta = Math.floor((now - state.lastAt) / 1000);
+    if (delta <= 0) {
       return;
     }
-    const workDone = (Number(state.workDone) || 0) + (creditWork(step) ? 1 : 0);
-    const next = state.index + 1;
-    if (next >= state.steps.length) {
-      set({ running: false, finished: true, remaining: 0, elapsed, workDone });
-      return;
+
+    const steps = state.steps;
+    const session = state.session;
+    let prep = state.prep;
+    let index = state.index;
+    let remaining = state.remaining;
+    let elapsed = Number(state.elapsed) || 0;
+    let workDone = Number(state.workDone) || 0;
+    let running = state.running;
+    let finished = false;
+    let left = delta;
+
+    while (left > 0 && !finished) {
+      if (prep > 0) {
+        const use = Math.min(prep, left);
+        prep -= use;
+        left -= use;
+        if (prep === 0) {
+          running = autoRun(steps[index], session);
+        }
+        continue;
+      }
+      if (!running) {
+        break;
+      }
+      const step = steps[index];
+      if (!step) {
+        running = false;
+        break;
+      }
+      const work = step.kind !== "rest";
+      if (remaining > left) {
+        remaining -= left;
+        if (work) {
+          elapsed += left;
+        }
+        left = 0;
+        break;
+      }
+      const used = Math.max(1, remaining);
+      left -= used;
+      if (work) {
+        elapsed += used;
+      }
+      workDone += creditWork(step) ? 1 : 0;
+      const next = index + 1;
+      if (next >= steps.length) {
+        running = false;
+        finished = true;
+        remaining = 0;
+        break;
+      }
+      index = next;
+      remaining = steps[next].sec;
+      running = autoRun(steps[next], session);
     }
+
+    const stillActive = prep > 0 || running;
     set({
-      index: next,
-      remaining: state.steps[next].sec,
+      prep,
+      index,
+      remaining,
       elapsed,
       workDone,
-      running: autoRun(state.steps[next], state.session),
+      running,
+      finished,
+      lastAt: stillActive && !finished ? now : 0,
     });
   },
 }));

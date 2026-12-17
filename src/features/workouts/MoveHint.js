@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { ChevronDown, CircleHelp } from "lucide-react-native";
 import { glassStyle } from "../../ui/Glass";
 import { getPalette } from "../../ui/theme";
@@ -107,8 +107,12 @@ export function MoveHintModal({ title, onClose }) {
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+    <Modal transparent statusBarTranslucent animationType="fade" onRequestClose={onClose}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)" }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={{ width: "100%", maxWidth: 360, borderRadius: 32, paddingHorizontal: 24, paddingVertical: 28, ...glassStyle({ borderRadius: 32 }) }}>
           <Text className="text-center text-[20px] font-semibold text-white">{title}</Text>
           <View className="mt-4">
@@ -119,7 +123,7 @@ export function MoveHintModal({ title, onClose }) {
             <PillButton label="Понятно" onPress={onClose} tone="glassOn" />
           </View>
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 }

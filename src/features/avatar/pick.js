@@ -1,11 +1,15 @@
+import { Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 
 const MAX = 180000;
 
 export async function pickAvatarPhoto() {
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
-    throw new Error("Нужен доступ к фото");
+  // В браузере системный выбор файла сам спрашивает доступ, отдельное разрешение не нужно.
+  if (Platform.OS !== "web") {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      throw new Error("Нужен доступ к фото");
+    }
   }
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],

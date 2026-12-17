@@ -121,7 +121,7 @@ export function AchievementUnlock() {
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={close}>
+    <Modal transparent statusBarTranslucent animationType="fade" onRequestClose={close}>
       <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: "rgba(0,0,0,0.55)" }}>
         <ConfettiBurst burstKey={item.id} />
         <GlassPanel glow style={{ width: "100%", maxWidth: 360, borderRadius: 32, paddingHorizontal: 24, paddingVertical: 28 }}>

@@ -5,9 +5,29 @@ import links from "../../../keys/links.json";
 
 const TOKEN_KEY = "fitness.auth.token";
 const PROD_API_URL = "https://fitnes1.onrender.com";
+const TIMEOUT_MS = 30000;
 
 function isLoopback(hostname) {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
+// Туннель Expo Go / ngrok не отдаёт наш API на своём порту — идём на прод.
+function isTunnelHost(hostname) {
+  const host = String(hostname || "").toLowerCase();
+  if (!host) {
+    return false;
+  }
+  return (
+    host === "exp.host" ||
+    host.endsWith(".exp.host") ||
+    host.endsWith(".exp.direct") ||
+    host.endsWith(".ngrok.io") ||
+    host.endsWith(".ngrok-free.app") ||
+    host.endsWith(".ngrok.app") ||
+    host.endsWith(".trycloudflare.com") ||
+    host.endsWith(".loca.lt") ||
+    host.includes("tunnel")
+  );
 }
 
 function normalizeUrl(raw) {
@@ -34,7 +54,7 @@ function hostFromExpo() {
     }
     try {
       const url = new URL(value.includes("://") ? value : `http://${value}`);
-      if (url.hostname && !isLoopback(url.hostname) && url.hostname !== "exp.host") {
+      if (url.hostname && !isLoopback(url.hostname) && !isTunnelHost(url.hostname)) {
         return url.hostname;
       }
     } catch {
@@ -55,7 +75,8 @@ function lanApiFromLinks() {
     return PROD_API_URL;
   }
   try {
-    if (isLoopback(new URL(configured).hostname)) {
+    const hostname = new URL(configured).hostname;
+    if (isLoopback(hostname) || isTunnelHost(hostname)) {
       return PROD_API_URL;
     }
   } catch {
@@ -160,15 +181,33 @@ export async function api(path, { method = "GET", token, body } = {}) {
     headers["ngrok-skip-browser-warning"] = "1";
   }
 
-  const response = await fetch(`${baseUrl}${cleanPath}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  // Холодный старт Render бывает долгим — не ждём вечно, но даём шанс проснуться.
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
+  let response;
+  try {
+    response = await fetch(`${baseUrl}${cleanPath}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller?.signal,
+    });
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      throw new Error("Сервер долго не отвечает. Попробуй ещё раз.");
+    }
+    throw new Error("Нет связи с сервером. Проверь интернет.");
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error || "Не получилось связаться с сервером");
+    const error = new Error(data.error || "Не получилось связаться с сервером");
+    error.status = response.status;
+    throw error;
   }
   return data;
 }

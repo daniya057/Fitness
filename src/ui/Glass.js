@@ -203,6 +203,7 @@ export function glassStyle(extra) {
 
 function Glow() {
   const opacity = useSharedValue(0.22);
+  const native = Platform.OS !== "web";
 
   useEffect(() => {
     opacity.value = withRepeat(withTiming(0.45, { duration: 2600, easing: Easing.inOut(Easing.sin) }), -1, true);
@@ -213,20 +214,38 @@ function Glow() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[
-        {
-          position: "absolute",
-          top: -36,
-          alignSelf: "center",
-          width: 240,
-          height: 240,
-          borderRadius: 120,
-          backgroundColor: "rgba(80, 230, 150, 0.2)",
-        },
-        Platform.OS === "web" ? { filter: "blur(36px)" } : null,
-        style,
-      ]}
-    />
+      style={[{ position: "absolute", top: -36, alignSelf: "center", width: 240, height: 240 }, style]}
+    >
+      {native ? (
+        // На телефоне нет CSS blur — делаем мягкий ореол из вложенных кругов.
+        [1, 0.78, 0.56, 0.34].map((k) => (
+          <View
+            key={k}
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 120 - 120 * k,
+              left: 120 - 120 * k,
+              width: 240 * k,
+              height: 240 * k,
+              borderRadius: 120 * k,
+              backgroundColor: "rgba(80, 230, 150, 0.32)",
+              opacity: k === 1 ? 0.32 : 0.5,
+            }}
+          />
+        ))
+      ) : (
+        <View
+          pointerEvents="none"
+          style={{
+            flex: 1,
+            borderRadius: 120,
+            backgroundColor: "rgba(80, 230, 150, 0.2)",
+            filter: "blur(36px)",
+          }}
+        />
+      )}
+    </Animated.View>
   );
 }
 
@@ -266,6 +285,7 @@ export function AccentGlow({ size = 120, pulse = false, color = "rgba(125,255,17
                 shadowOpacity: 0.95,
                 shadowRadius: Math.round(size * 0.38),
                 shadowOffset: { width: 0, height: 0 },
+                elevation: 4,
               }),
         },
         fade,
@@ -290,6 +310,43 @@ export function GlassPanel({ children, style, delay = 0, glow = false }) {
   );
 }
 
+const WASH_RINGS = [1, 0.84, 0.68, 0.52, 0.36];
+
+function WashBlob({ size, color, blur, style, position }) {
+  const native = Platform.OS !== "web";
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: "absolute", width: size, height: size }, position, style]}
+    >
+      {native ? (
+        // Без CSS blur на телефоне рисуем мягкий переход из вложенных полупрозрачных кругов.
+        WASH_RINGS.map((k) => (
+          <View
+            key={k}
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: (size * (1 - k)) / 2,
+              left: (size * (1 - k)) / 2,
+              width: size * k,
+              height: size * k,
+              borderRadius: (size * k) / 2,
+              backgroundColor: color,
+              opacity: 0.42,
+            }}
+          />
+        ))
+      ) : (
+        <View
+          pointerEvents="none"
+          style={{ flex: 1, borderRadius: size / 2, backgroundColor: color, filter: `blur(${blur}px)` }}
+        />
+      )}
+    </Animated.View>
+  );
+}
+
 export function AmbientWash() {
   const drift = useSharedValue(0);
 
@@ -306,30 +363,10 @@ export function AmbientWash() {
     transform: [{ translateX: 12 - drift.value * 28 }, { translateY: -drift.value * 20 }],
   }));
 
-  const blob = {
-    position: "absolute",
-    borderRadius: 999,
-    backgroundColor: getPalette().orb,
-  };
-
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-      <Animated.View
-        style={[
-          blob,
-          { top: -80, left: -40, width: 280, height: 280 },
-          Platform.OS === "web" ? { filter: "blur(28px)" } : null,
-          left,
-        ]}
-      />
-      <Animated.View
-        style={[
-          blob,
-          { top: 280, right: -70, width: 240, height: 240, backgroundColor: getPalette().orbDeep },
-          Platform.OS === "web" ? { filter: "blur(36px)" } : null,
-          right,
-        ]}
-      />
+      <WashBlob size={280} color={getPalette().orb} blur={28} position={{ top: -80, left: -40 }} style={left} />
+      <WashBlob size={240} color={getPalette().orbDeep} blur={36} position={{ top: 280, right: -70 }} style={right} />
     </View>
   );
 }

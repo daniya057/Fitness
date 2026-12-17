@@ -10,14 +10,18 @@ export function PendingInvite() {
     if (!user?.id) {
       return undefined;
     }
-    const id = takePendingInvite();
-    if (!id || id === user.id || sent.current === id) {
-      return undefined;
-    }
-    sent.current = id;
-    requestFriend(id).catch(() => {});
-    return undefined;
-  }, [user, requestFriend]);
+    let alive = true;
+    takePendingInvite().then((id) => {
+      if (!alive || !id || id === user.id || sent.current === id) {
+        return;
+      }
+      sent.current = id;
+      requestFriend(id).catch(() => {});
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user?.id, requestFriend]);
 
   return null;
 }

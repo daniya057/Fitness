@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../auth/api";
+import { hydrateKeys, readKey, writeKey } from "../../lib/persist";
 import { Field, GhostButton, MintButton, PillButton, PrimaryButton, ScreenHeader, SectionLabel } from "../../ui/kit";
 import { SoftPress } from "../../ui/SoftPress";
 import { EXPERIENCE_LABELS, GOAL_LABELS, GOALS } from "../onboarding/catalog";
@@ -18,23 +19,11 @@ const EMPTY_STATS = {
 };
 
 function readAdminToken() {
-  try {
-    return globalThis.localStorage?.getItem(TOKEN_KEY) || "";
-  } catch {
-    return "";
-  }
+  return readKey(TOKEN_KEY);
 }
 
 function writeAdminToken(token) {
-  try {
-    if (token) {
-      globalThis.localStorage?.setItem(TOKEN_KEY, token);
-    } else {
-      globalThis.localStorage?.removeItem(TOKEN_KEY);
-    }
-  } catch {
-    // без localStorage сессия только в памяти
-  }
+  writeKey(TOKEN_KEY, token);
 }
 
 function formatDate(value) {
@@ -84,22 +73,37 @@ export default function AdminScreen() {
   };
 
   useEffect(() => {
-    const savedToken = readAdminToken();
-    if (!savedToken) {
-      setBooting(false);
-      return undefined;
-    }
-    loadAll(savedToken)
-      .then(() => {
-        setToken(savedToken);
-      })
-      .catch(() => {
-        writeAdminToken("");
-      })
-      .finally(() => {
+    let alive = true;
+    hydrateKeys(TOKEN_KEY).then(() => {
+      if (!alive) {
+        return;
+      }
+      const savedToken = readAdminToken();
+      if (!savedToken) {
         setBooting(false);
-      });
-    return undefined;
+        return;
+      }
+      loadAll(savedToken)
+        .then(() => {
+          if (alive) {
+            setToken(savedToken);
+          }
+        })
+        .catch((err) => {
+          // Сетевую ошибку не считаем выходом из аккаунта.
+          if (err?.status === 401 || err?.status === 403) {
+            writeAdminToken("");
+          }
+        })
+        .finally(() => {
+          if (alive) {
+            setBooting(false);
+          }
+        });
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const signIn = async () => {
