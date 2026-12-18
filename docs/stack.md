@@ -20,7 +20,7 @@
 
 | Часть | Сейчас | Цель (Supabase) |
 |---|---|---|
-| Данные | `data/users/{id}.json`, `server/auth-server.js` на :8787 | PostgreSQL: профили, друзья, логи |
+| Данные | `data/users/{id}.json` (путь в `server/storage.js`), `server/auth-server.js` на :8787 | PostgreSQL: профили, друзья, логи |
 | Auth | почта + пароль, сессии в файле | Email, Google, Apple |
 | Realtime | нет | лидерборды, активность друзей |
 | Storage | аватар в JSON | видео ленты, аватары |

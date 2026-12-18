@@ -54,7 +54,7 @@ export default function InviteScreen() {
   return (
     <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: getPalette().bg }}>
       <StatusBar style="light" />
-      <View className="w-full rounded-[12px] px-5 py-6" style={glassStyle({ variant: "fill", borderRadius: 12 })}>
+      <View className="w-full rounded-[16px] px-5 py-6" style={glassStyle({ variant: "fill", borderRadius: 16 })}>
         <Text className="text-[20px] font-semibold text-cream">Приглашение</Text>
         <Text className="mt-2 text-[15px] leading-6 text-sage">{text}</Text>
       </View>

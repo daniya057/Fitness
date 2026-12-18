@@ -46,18 +46,18 @@ export function HomeCheckins() {
         lightTap();
         setOpen(week ? "weekly" : "daily");
       }}
-      className="mt-5 flex-row items-center rounded-[12px] px-5"
-      style={{ ...glassStyle({ variant: "fill", borderRadius: 12 }), minHeight: 72 }}
+      className="mt-5 flex-row items-center rounded-[16px] px-5"
+      style={{ ...glassStyle({ variant: "fill", borderRadius: 16 }), minHeight: 72 }}
     >
       <View className="min-w-0 flex-1 py-4 pr-3">
         <Text className="text-[17px] font-semibold text-cream">{title}</Text>
-        <Text className="mt-1 text-[13px] leading-5 text-sage">{hint}</Text>
+        <Text className="mt-1 text-[14px] leading-5 text-sage">{hint}</Text>
       </View>
       <View
-        className="flex-row items-center rounded-[8px] pl-3 pr-2"
+        className="flex-row items-center rounded-[11px] pl-3 pr-2"
         style={{ backgroundColor: getPalette().pill, minHeight: 36, flexShrink: 0 }}
       >
-        <Text className="text-[13px] font-semibold" style={{ color: getPalette().accent }}>
+        <Text className="text-[14px] font-semibold" style={{ color: getPalette().accent }}>
           Ответить
         </Text>
         <ChevronRight size={16} color={getPalette().accent} strokeWidth={2.2} />

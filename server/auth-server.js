@@ -26,6 +26,7 @@ const { sendCodeEmail } = require("./mail");
 const { readShareOrigin } = require("./share-url");
 const { settleStreak, shieldNoticeOpen, utcDay } = require("./streak");
 const { addDaysIso, applyTimeZone, DEFAULT_TZ, todayOf, weekStartOf } = require("./day");
+const { USERS_DIR } = require("./storage");
 
 loadEnv();
 
@@ -46,11 +47,8 @@ const {
 
 const RESET_MS = 15 * 60 * 1000;
 const PORT = Number(process.env.AUTH_PORT) || Number(process.env.PORT) || LINKS.apiPort;
-const USERS_DIR = path.join(__dirname, "..", "data", "users");
 const ACHIEVEMENTS_PATH = path.join(__dirname, "..", "data", "content", "achievements.json");
 const WORKOUTS_PATH = path.join(__dirname, "..", "data", "content", "workouts.json");
-
-fs.mkdirSync(USERS_DIR, { recursive: true });
 
 function send(res, status, body) {
   const json = JSON.stringify(body);
@@ -1314,18 +1312,34 @@ function publicUser(record) {
 }
 
 function listUsers() {
-  return fs
-    .readdirSync(USERS_DIR)
-    .filter((name) => name.endsWith(".json"))
-    .map((name) => {
+  const users = [];
+  for (const name of fs.readdirSync(USERS_DIR)) {
+    if (!name.endsWith(".json")) {
+      continue;
+    }
+    try {
       const raw = fs.readFileSync(path.join(USERS_DIR, name), "utf8");
-      return JSON.parse(raw);
-    });
+      const record = JSON.parse(raw);
+      if (record && record.id) {
+        users.push(record);
+      }
+    } catch (error) {
+      console.error("Не прочитал карточку", name, error && error.message ? error.message : error);
+    }
+  }
+  return users;
 }
 
+// Атомарная запись: сначала во временный файл, потом переименование.
+// Так аккаунт не побьётся, если сервер перезапустится посреди сохранения.
 function saveUser(record) {
   const file = userPath(record.id);
-  fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  if (!file) {
+    return;
+  }
+  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  fs.renameSync(tmp, file);
 }
 
 /** Очередь записи карточки пользователя — без гонок lost-update между PATCH/GET. */

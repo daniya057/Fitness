@@ -47,10 +47,10 @@ export function PlanTuneCard() {
   const skip = () => save({ place: "home", timeBudget: "60" }, DEFAULT_TRAIN_DAYS);
 
   return (
-    <View className="mb-5 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
-      <Text className="text-[10px] font-semibold" style={{ fontFamily: MONO, letterSpacing: 1.4, color: getPalette().accent }}>ПЛАН</Text>
+    <View className="mb-5 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16 })}>
+      <Text className="text-[11px] font-semibold" style={{ fontFamily: MONO, letterSpacing: 1.4, color: getPalette().accent }}>ПЛАН</Text>
       <Text className="mt-1 text-[18px] font-semibold text-cream">Подстроим план</Text>
-      <Text className="mt-1 text-[13px] leading-5 text-sage">
+      <Text className="mt-1 text-[14px] leading-5 text-sage">
         Можно позже. Пропуск — дома, час, пн · ср · пт. Разминку можно начать сразу.
       </Text>
       {open ? (

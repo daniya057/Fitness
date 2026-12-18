@@ -30,19 +30,19 @@ import { dailyKcalTarget, targetHint } from "./target";
 
 function DayTotals({ totals, target, fill, guessedSex }) {
   return (
-    <View className="rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
-      <Text className="text-[13px] font-medium text-sage">Итого за день</Text>
+    <View className="rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16 })}>
+      <Text className="text-[14px] font-medium text-sage">Итого за день</Text>
       <View className="mt-1 flex-row items-end">
         <Text className="text-[42px] font-semibold leading-[46px] text-cream">{totals.kcal}</Text>
         <Text className="mb-1.5 ml-2 text-[16px] text-sage">/ {target.kcal} ккал</Text>
       </View>
-      <View className="mt-4 h-[10px] overflow-hidden rounded-[8px]" style={{ backgroundColor: "rgba(237,231,214,0.12)" }}>
-        <View className="h-full rounded-[8px]" style={{ width: `${fill}%`, backgroundColor: getPalette().bar }} />
+      <View className="mt-4 h-[10px] overflow-hidden rounded-[11px]" style={{ backgroundColor: "rgba(237,231,214,0.12)" }}>
+        <View className="h-full rounded-[11px]" style={{ width: `${fill}%`, backgroundColor: getPalette().bar }} />
       </View>
       {guessedSex ? (
-        <Text className="mt-3 text-[13px] leading-5 text-sage">Укажи пол в профиле — ориентир станет точнее.</Text>
+        <Text className="mt-3 text-[14px] leading-5 text-sage">Укажи пол в профиле — ориентир станет точнее.</Text>
       ) : null}
-      <Text className="mt-3 text-[12px] leading-4 text-sage/90">Ориентир, не назначение врача.</Text>
+      <Text className="mt-3 text-[13px] leading-4 text-sage">Ориентир, не назначение врача.</Text>
       <MacroBadges protein={totals.protein} fat={totals.fat} carbs={totals.carbs} />
     </View>
   );
@@ -73,16 +73,16 @@ function GramCounter({ value, onChange }) {
 
   return (
     <View className="mb-5">
-      <Text className="mb-2 text-[13px] font-medium text-sage">Вес порции</Text>
+      <Text className="mb-2 text-[14px] font-medium text-sage">Вес порции</Text>
       <View className="flex-row items-center justify-between">
         <SoftPress
           onPress={() => bump(-10)}
-          className="h-14 w-14 shrink-0 items-center justify-center rounded-[8px]"
-          style={glassStyle({ variant: "fill", borderRadius: 8 })}
+          className="h-14 w-14 shrink-0 items-center justify-center rounded-[11px]"
+          style={glassStyle({ variant: "fill", borderRadius: 11 })}
         >
           <Text className="text-[28px] leading-8 text-cream">−</Text>
         </SoftPress>
-        <View className="mx-3 h-14 flex-1 flex-row items-center justify-center rounded-[10px] px-3" style={glassStyle({ variant: "fill", borderRadius: 8 })}>
+        <View className="mx-3 h-14 flex-1 flex-row items-center justify-center rounded-[14px] px-3" style={glassStyle({ variant: "fill", borderRadius: 11 })}>
           <TextInput
             value={draft}
             onChangeText={applyText}
@@ -99,8 +99,8 @@ function GramCounter({ value, onChange }) {
         </View>
         <SoftPress
           onPress={() => bump(10)}
-          className="h-14 w-14 shrink-0 items-center justify-center rounded-[8px]"
-          style={glassStyle({ variant: "fill", borderRadius: 8 })}
+          className="h-14 w-14 shrink-0 items-center justify-center rounded-[11px]"
+          style={glassStyle({ variant: "fill", borderRadius: 11 })}
         >
           <Text className="text-[28px] leading-8 text-cream">+</Text>
         </SoftPress>
@@ -276,17 +276,17 @@ export default function CaloriesScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder="Яблоко, гречка, курица…"
-              placeholderTextColor="#8A8A8A"
-              className="mr-2 flex-1 rounded-[10px] px-4 text-[16px] text-cream"
-              style={[glassStyle({ borderRadius: 8 }), { minHeight: 48 }]}
+              placeholderTextColor="#A9B29C"
+              className="mr-2 flex-1 rounded-[14px] px-4 text-[16px] text-cream"
+              style={[glassStyle({ borderRadius: 11 }), { minHeight: 48 }]}
             />
             <SoftPress
               onPress={() => setScanOpen(true)}
-              className="items-center justify-center rounded-[10px]"
+              className="items-center justify-center rounded-[14px]"
               style={{
                 width: 48,
                 height: 48,
-                borderRadius: 8,
+                borderRadius: 11,
                 backgroundColor: getPalette().accent,
               }}
             >
@@ -318,9 +318,9 @@ export default function CaloriesScreen() {
           </View>
 
           {picked && portion ? (
-            <View ref={portionRef} className="mt-4 rounded-[12px] px-5 py-6" style={glassStyle({ borderRadius: 12, backgroundColor: "rgba(216,155,92,0.1)" })}>
+            <View ref={portionRef} className="mt-4 rounded-[16px] px-5 py-6" style={glassStyle({ borderRadius: 16, backgroundColor: "rgba(216,155,92,0.1)" })}>
               <Text className="text-[18px] font-semibold text-cream">{picked.name}</Text>
-              <Text className="mt-1 text-[13px] text-sage">
+              <Text className="mt-1 text-[14px] text-sage">
                 На 100 г: {Math.round(picked.kcal)} ккал
                 {picked.source === "guess" ? " · ориентир по названию пачки, не с этикетки" : ""}
                 {picked.source === "list" ? " · название с Barcode List, КБЖУ на этикетке не нашли" : ""}
@@ -332,8 +332,8 @@ export default function CaloriesScreen() {
               {picked.packGrams ? (
                 <SoftPress
                   onPress={() => setGrams(Math.round(Number(picked.packGrams)))}
-                  className="mb-5 items-center rounded-[8px] py-3"
-                  style={glassStyle({ variant: "fill", borderRadius: 8 })}
+                  className="mb-5 items-center rounded-[11px] py-3"
+                  style={glassStyle({ variant: "fill", borderRadius: 11 })}
                 >
                   <Text className="text-[15px] font-semibold text-cream">
                     Вся пачка · {picked.packGrams} {picked.packUnit === "ml" ? "мл" : "г"}
@@ -341,7 +341,7 @@ export default function CaloriesScreen() {
                 </SoftPress>
               ) : null}
               <View className="mb-5">
-                <Text className="mb-2 text-[13px] text-sage">{portion.kcal} ккал в порции</Text>
+                <Text className="mb-2 text-[14px] text-sage">{portion.kcal} ккал в порции</Text>
                 <MacroBadges protein={portion.protein} fat={portion.fat} carbs={portion.carbs} />
               </View>
               <PrimaryButton
@@ -358,7 +358,7 @@ export default function CaloriesScreen() {
           ) : null}
 
           {!query.trim() && category === "all" ? (
-            <Text className="mt-4 text-[12px] font-medium tracking-[1px] text-sage/90">ЧАСТО КЛАДУТ</Text>
+            <Text className="mt-4 text-[13px] font-medium tracking-[1px] text-sage">ЧАСТО КЛАДУТ</Text>
           ) : null}
           {found.length > 0 ? (
             <View className="mt-4">
@@ -375,7 +375,7 @@ export default function CaloriesScreen() {
               ))}
             </View>
           ) : (
-            <Text className="mt-4 text-[13px] leading-5 text-sage">
+            <Text className="mt-4 text-[14px] leading-5 text-sage">
               {searching
                 ? "Ищем в таблицах и магазинах…"
                 : query.trim() || category !== "all"
@@ -413,7 +413,7 @@ export default function CaloriesScreen() {
           )}
         </View>
 
-        {error ? <Text className="mt-4 text-[13px] text-accent">{error}</Text> : null}
+        {error ? <Text className="mt-4 text-[14px] text-accent">{error}</Text> : null}
       </ScrollView>
       {scanOpen ? (
         <BarcodeScan
@@ -431,7 +431,7 @@ export default function CaloriesScreen() {
             style={{
               width: "100%",
               maxWidth: 360,
-              ...glassStyle({ borderRadius: 12, backgroundColor: "rgba(26, 34, 25, 0.96)" }),
+              ...glassStyle({ borderRadius: 16, backgroundColor: "rgba(26, 34, 25, 0.96)" }),
               paddingHorizontal: 22,
               paddingVertical: 24,
             }}

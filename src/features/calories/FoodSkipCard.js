@@ -47,16 +47,16 @@ export function FoodSkipCard({ user }) {
   };
 
   return (
-    <View className="mt-4 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12, backgroundColor: "rgba(216,155,92,0.08)" })}>
-      <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">РАЦИОН</Text>
+    <View className="mt-4 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16, backgroundColor: "rgba(216,155,92,0.08)" })}>
+      <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">РАЦИОН</Text>
       <Text className="mt-2 text-[18px] font-semibold text-cream">Что нельзя или не любишь?</Text>
-      <Text className="mt-1 text-[13px] leading-5 text-sage">
+      <Text className="mt-1 text-[14px] leading-5 text-sage">
         Добавь продукты или блюда по одному. Рацион их не предложит.
       </Text>
       <View className="mt-4">
         <FoodSkipEditor values={chips} onChange={setChips} />
       </View>
-      {error ? <Text className="mt-3 text-[13px] text-accent">{error}</Text> : null}
+      {error ? <Text className="mt-3 text-[14px] text-accent">{error}</Text> : null}
       <View className="mt-4">
         <PrimaryButton glass label="Учитывать в рационе" busy={busy} onPress={() => save(chips)} />
       </View>

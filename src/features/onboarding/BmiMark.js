@@ -22,17 +22,17 @@ export function BmiMark({ kg, heightCm, goalKg }) {
   const normalWidth = Math.max(0, bmiRatio(NORMAL_TO) * width - normalLeft);
 
   return (
-    <View className="rounded-[8px] px-4 py-3" style={glassStyle({ borderRadius: 8 })}>
+    <View className="rounded-[11px] px-4 py-3" style={glassStyle({ borderRadius: 11 })}>
       <View className="flex-row items-end justify-between">
-        <Text className="text-[11px] text-sage/90">ИМТ</Text>
+        <Text className="text-[12px] text-sage">ИМТ</Text>
         <Text className="text-[22px] font-semibold text-cream">{formatBmi(value)}</Text>
       </View>
-      <Text className="mt-0.5 text-[13px] font-medium" style={{ color: band.color }}>
+      <Text className="mt-0.5 text-[14px] font-medium" style={{ color: band.color }}>
         {band.title}
-        {showGoal ? <Text className="font-normal text-sage/90"> → цель {formatBmi(goalValue)}</Text> : null}
+        {showGoal ? <Text className="font-normal text-sage"> → цель {formatBmi(goalValue)}</Text> : null}
       </Text>
       <View className="mt-3" style={{ paddingTop: 4, paddingBottom: 16 }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <View className="overflow-hidden rounded-[8px]" style={{ height: BAR, backgroundColor: "rgba(237,231,214,0.14)" }}>
+        <View className="overflow-hidden rounded-[11px]" style={{ height: BAR, backgroundColor: "rgba(237,231,214,0.14)" }}>
           {width > 0 ? (
             <View
               style={{
@@ -55,14 +55,14 @@ export function BmiMark({ kg, heightCm, goalKg }) {
                 top: 4 + BAR / 2 - KNOB / 2,
                 width: KNOB,
                 height: KNOB,
-                borderRadius: 8,
+                borderRadius: 11,
                 backgroundColor: "#EDE7D6",
               }}
             />
             {TICKS.map((tick) => (
               <Text
                 key={tick}
-                className="text-[10px] text-sage/70"
+                className="text-[11px] text-sage"
                 style={{
                   position: "absolute",
                   left: bmiRatio(tick) * width - 14,

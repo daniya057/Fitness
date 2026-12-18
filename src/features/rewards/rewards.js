@@ -25,13 +25,13 @@ function AchievementCard({ item, user, open }) {
 
   return (
     <View
-      className="rounded-[12px] px-3 py-4"
+      className="rounded-[16px] px-3 py-4"
       style={{
         flex: 1,
         height: 206,
         overflow: "hidden",
         ...glassStyle({
-          borderRadius: 12,
+          borderRadius: 16,
           backgroundColor: open ? "rgba(216,155,92,0.1)" : hidden ? "rgba(237,231,214,0.04)" : "rgba(237,231,214,0.06)",
           borderColor: open ? "rgba(216,155,92,0.4)" : undefined,
         }),
@@ -42,18 +42,18 @@ function AchievementCard({ item, user, open }) {
         <Text className="mt-3 h-10 text-center text-[15px] font-semibold leading-5 text-cream" numberOfLines={2}>
           {hidden ? "?" : item.title}
         </Text>
-        <Text className="mt-1 h-8 text-center text-[12px] leading-4 text-sage" numberOfLines={2}>
+        <Text className="mt-1 h-8 text-center text-[13px] leading-4 text-sage" numberOfLines={2}>
           {hidden ? "Скрытое достижение" : conditionOf(item)}
         </Text>
       </View>
       {hidden ? (
         <View className="h-7" />
       ) : open ? (
-        <Text className="h-7 text-center text-[12px] font-semibold leading-7" style={{ color: getPalette().accent }}>
+        <Text className="h-7 text-center text-[13px] font-semibold leading-7" style={{ color: getPalette().accent }}>
           ✓ Получено
         </Text>
       ) : (
-        <Text className="h-7 text-center text-[12px] font-semibold leading-7 tabular-nums text-sage">
+        <Text className="h-7 text-center text-[13px] font-semibold leading-7 tabular-nums text-sage">
           {current} / {need}
         </Text>
       )}

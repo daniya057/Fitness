@@ -24,6 +24,21 @@ export function SoftPress({ children, onPress, className, disabled, style, sheen
     transform: [{ scale: scale.value }],
   }));
 
+  // Внутренний слой повторяет раскладку кнопки: иначе flex-row/justify-between
+  // остаются на внешнем Pressable и содержимое складывается колонкой.
+  const tokens = String(className || "").split(/\s+/);
+  const innerLayout = {
+    ...(tokens.includes("flex-row") ? { flexDirection: "row", width: "100%" } : null),
+    ...(tokens.includes("flex-1") ? { flex: 1 } : null),
+    ...(tokens.includes("items-start") ? { alignItems: "flex-start" } : null),
+    ...(tokens.includes("items-end") ? { alignItems: "flex-end" } : null),
+    ...(tokens.includes("items-center") ? { alignItems: "center" } : null),
+    ...(tokens.includes("justify-start") ? { justifyContent: "flex-start" } : null),
+    ...(tokens.includes("justify-end") ? { justifyContent: "flex-end" } : null),
+    ...(tokens.includes("justify-between") ? { justifyContent: "space-between" } : null),
+    ...(tokens.includes("justify-center") ? { justifyContent: "center" } : null),
+  };
+
   const sheenStyle = useAnimatedStyle(() => ({
     opacity: sweep.value > -1 && sweep.value < 1.35 ? 0.55 : 0,
     transform: [{ translateX: sweep.value * 160 }, { rotate: "18deg" }],
@@ -72,7 +87,7 @@ export function SoftPress({ children, onPress, className, disabled, style, sheen
         sheen && !phoneWeb ? { overflow: "hidden" } : null,
       ]}
     >
-      <Animated.View style={[animated, { alignItems: "center", justifyContent: "center" }]}>
+      <Animated.View style={[animated, { alignItems: "center", justifyContent: "center" }, innerLayout]}>
         {children}
       </Animated.View>
       {sheen ? (

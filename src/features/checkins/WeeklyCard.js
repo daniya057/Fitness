@@ -81,26 +81,26 @@ export function WeeklyCard({ startOpen = false, onClose } = {}) {
 
   return (
     <View
-      className="mt-5 rounded-[12px] px-5 py-5"
+      className="mt-5 rounded-[16px] px-5 py-5"
       style={glassStyle({
-        borderRadius: 12,
+        borderRadius: 16,
         lens: false,
         backgroundColor: "rgba(30, 38, 29, 0.18)",
       })}
     >
-      <Text className="text-[10px] font-semibold" style={{ fontFamily: MONO, letterSpacing: 1.4, color: "#D89B5C" }}>НЕДЕЛЯ</Text>
+      <Text className="text-[11px] font-semibold" style={{ fontFamily: MONO, letterSpacing: 1.4, color: "#D89B5C" }}>НЕДЕЛЯ</Text>
       <Text className="mt-1 text-[20px] font-semibold text-cream">Как прошла?</Text>
 
       <View className="mt-4">
         <ChoiceRow fill options={WEEK_MOOD_OPTIONS} value={mood} onChange={setMood} />
       </View>
-      <Text className="mb-2 text-[13px] text-sage">Что мешало</Text>
+      <Text className="mb-2 text-[14px] text-sage">Что мешало</Text>
       <ChoiceRow fill options={BLOCKER_OPTIONS} values={blockers} onChange={setBlockers} multi />
       <ChoiceGrid fill label="Нравилось больше" options={FAVORITE_OPTIONS} value={favorite} onChange={setFavorite} columns={2} />
       <DaysPicker fill label="Дни на следующей" values={trainDays} onChange={setTrainDays} />
       <ChoiceGrid fill label="Темп" options={PACE_OPTIONS} value={pace} onChange={setPace} />
       {skipWeight ? (
-        <Text className="mb-4 text-[13px] text-sage">Вес пропускаем</Text>
+        <Text className="mb-4 text-[14px] text-sage">Вес пропускаем</Text>
       ) : (
         <Field
           glass

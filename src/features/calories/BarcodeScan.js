@@ -197,7 +197,7 @@ export function BarcodeScan({ onClose, onFood }) {
     >
       <View
         className="rounded-t-[28px]"
-        style={[glassStyle({ borderRadius: 12, backgroundColor: "rgba(30,38,29,0.94)" }), { maxHeight: "94%" }]}
+        style={[glassStyle({ borderRadius: 16, backgroundColor: "rgba(30,38,29,0.94)" }), { maxHeight: "94%" }]}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -205,11 +205,11 @@ export function BarcodeScan({ onClose, onFood }) {
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, paddingTop: 20 }}
         >
           <Text className="text-[20px] font-semibold text-cream">Сканер</Text>
-          <Text className="mt-2 text-[13px] leading-5 text-sage">{hint}</Text>
+          <Text className="mt-2 text-[14px] leading-5 text-sage">{hint}</Text>
           {showCamera ? (
             <View
               ref={hostRef}
-              className="mt-4 h-[220px] overflow-hidden rounded-[10px]"
+              className="mt-4 h-[220px] overflow-hidden rounded-[14px]"
               style={{ backgroundColor: "rgba(237,231,214,0.06)" }}
             >
               {native ? (
@@ -232,11 +232,11 @@ export function BarcodeScan({ onClose, onFood }) {
             onChangeText={(value) => setDigits(cleanBarcode(value))}
             keyboardType="number-pad"
             placeholder="Цифры с пачки"
-            placeholderTextColor="#8A8A8A"
-            className="mt-4 rounded-[10px] px-4 text-[16px] text-cream"
-            style={[glassStyle({ variant: "fill", borderRadius: 8 }), { minHeight: 48 }]}
+            placeholderTextColor="#A9B29C"
+            className="mt-4 rounded-[14px] px-4 text-[16px] text-cream"
+            style={[glassStyle({ variant: "fill", borderRadius: 11 }), { minHeight: 48 }]}
           />
-          {error ? <Text className="mt-3 text-[13px] text-accent">{error}</Text> : null}
+          {error ? <Text className="mt-3 text-[14px] text-accent">{error}</Text> : null}
           <View className="mt-5">
             <PrimaryButton label="Найти" onPress={search} busy={busy} disabled={digits.length < 8} />
           </View>

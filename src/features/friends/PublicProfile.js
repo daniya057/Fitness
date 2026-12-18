@@ -31,10 +31,10 @@ function sinceLabel(iso) {
 
 function StatTile({ Icon, value, label }) {
   return (
-    <View className="mb-2 w-[48%] rounded-[10px] px-3 py-4" style={glassStyle({ variant: "fill", borderRadius: 10 })}>
+    <View className="mb-2 w-[48%] rounded-[14px] px-3 py-4" style={glassStyle({ variant: "fill", borderRadius: 14 })}>
       <Icon size={18} color={getPalette().accent} strokeWidth={1.8} />
       <Text className="mt-2 text-[22px] font-semibold tabular-nums text-cream">{value}</Text>
-      <Text className="mt-0.5 text-[12px] leading-4 text-sage">{label}</Text>
+      <Text className="mt-0.5 text-[13px] leading-4 text-sage">{label}</Text>
     </View>
   );
 }
@@ -57,7 +57,7 @@ export function PublicProfile({ person, mine = false }) {
           className="mb-3 flex-row items-center justify-between"
           style={{ minHeight: 44 }}
         >
-          <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">Так видят друзья</Text>
+          <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">Так видят друзья</Text>
           <View className="flex-row items-center">
             <Text className="mr-1 text-[14px] font-medium" style={{ color: getPalette().accent }}>
               {open ? "Скрыть" : "Показать"}
@@ -72,14 +72,14 @@ export function PublicProfile({ person, mine = false }) {
         </Pressable>
       ) : null}
       {shown ? (
-        <View className="rounded-[12px] px-5 py-6" style={glassStyle({ borderRadius: 12 })}>
+        <View className="rounded-[16px] px-5 py-6" style={glassStyle({ borderRadius: 16 })}>
           <View className="flex-row items-center">
             <AvatarBadge user={person} size="lg" />
             <View className="ml-4 flex-1">
               <Text className="text-[26px] font-semibold text-cream">{person?.name || "Гость"}</Text>
               {person?.status ? <Text className="mt-1 text-[14px] text-sage">{person.status}</Text> : null}
-              <Text className="mt-1 text-[13px] text-sage">{person?.activityToday ? "сегодня двигался" : "сегодня ещё нет"}</Text>
-              {since ? <Text className="mt-1 text-[12px] text-sage/80">{since}</Text> : null}
+              <Text className="mt-1 text-[14px] text-sage">{person?.activityToday ? "сегодня двигался" : "сегодня ещё нет"}</Text>
+              {since ? <Text className="mt-1 text-[13px] text-sage">{since}</Text> : null}
             </View>
             <StreakMark days={person?.streak || 0} />
           </View>
@@ -97,11 +97,11 @@ export function PublicProfile({ person, mine = false }) {
 
           {kinds.length ? (
             <View className="mt-2">
-              <Text className="mb-2 text-[12px] font-medium tracking-[1.2px] text-sage">Типы</Text>
+              <Text className="mb-2 text-[13px] font-medium tracking-[1.2px] text-sage">Типы</Text>
               <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                 {kinds.map((id) => (
-                  <View key={id} className="rounded-[8px] px-3 py-2" style={{ backgroundColor: "rgba(216,155,92,0.16)" }}>
-                    <Text className="text-[13px] font-medium" style={{ color: getPalette().accent }}>
+                  <View key={id} className="rounded-[11px] px-3 py-2" style={{ backgroundColor: "rgba(216,155,92,0.16)" }}>
+                    <Text className="text-[14px] font-medium" style={{ color: getPalette().accent }}>
                       {KIND_TITLES[id] || id}
                     </Text>
                   </View>

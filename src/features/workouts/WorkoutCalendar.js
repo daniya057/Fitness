@@ -62,7 +62,7 @@ function DayCell({ day, iso, trained, isToday, future, muted }) {
     <View className="items-center justify-center" style={{ width: "14.2857%", height: 40 }}>
       {day ? (
         <View
-          className="h-9 w-9 items-center justify-center rounded-[8px]"
+          className="h-9 w-9 items-center justify-center rounded-[11px]"
           style={{
             backgroundColor: trained ? DONE : "transparent",
             borderWidth: isToday && !trained ? 1.5 : 0,
@@ -70,7 +70,7 @@ function DayCell({ day, iso, trained, isToday, future, muted }) {
             opacity: future || muted ? 0.35 : 1,
           }}
         >
-          <Text className="text-[13px] font-medium text-cream">{day}</Text>
+          <Text className="text-[14px] font-medium text-cream">{day}</Text>
         </View>
       ) : null}
     </View>
@@ -148,7 +148,7 @@ export function WorkoutCalendar({ user }) {
       }));
 
   return (
-    <View className="mb-5 rounded-[12px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 12 })}>
+    <View className="mb-5 rounded-[16px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 16 })}>
       <View className="mb-3 flex-row items-center justify-between">
         {showMonth ? (
           <SoftPress
@@ -165,7 +165,7 @@ export function WorkoutCalendar({ user }) {
           <Text className="text-[16px] font-semibold text-cream">
             {showMonth ? `${MONTHS[cursor.month]} ${cursor.year}` : "Эта неделя"}
           </Text>
-          <Text className="mt-0.5 text-center text-[12px]" style={{ color: getPalette().accent }}>
+          <Text className="mt-0.5 text-center text-[13px]" style={{ color: getPalette().accent }}>
             {showMonth ? "Неделя" : "Месяц"}
           </Text>
         </SoftPress>
@@ -184,7 +184,7 @@ export function WorkoutCalendar({ user }) {
       </View>
       <View className="mb-2 flex-row">
         {WEEK.map((item) => (
-          <Text key={item} className="flex-1 text-center text-[11px] text-sage/90">
+          <Text key={item} className="flex-1 text-center text-[12px] text-sage">
             {item}
           </Text>
         ))}

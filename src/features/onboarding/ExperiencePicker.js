@@ -17,14 +17,14 @@ export function ExperiencePicker({ value, onChange, glass = false }) {
               await lightTap();
               onChange(item.id);
             }}
-            className={`mb-2 rounded-[10px] px-4 py-4 ${glass ? "" : on ? "bg-mint" : "bg-card"}`}
-            style={glass ? choiceSurface(on, { radius: 22 }) : undefined}
+            className={`mb-2 rounded-[14px] px-4 py-4 ${glass ? "" : on ? "bg-mint" : "bg-card"}`}
+            style={glass ? choiceSurface(on, { radius: 14 }) : undefined}
           >
             <Text className={`text-[16px] font-semibold ${glass ? "" : "text-ink"}`} style={glass ? choiceTitleStyle(on) : undefined}>
               {item.title}
             </Text>
             {item.hint ? (
-              <Text className={`mt-1 text-[12px] ${glass ? "" : "text-mute"}`} style={glass ? choiceHintStyle(on) : undefined}>
+              <Text className={`mt-1 text-[13px] ${glass ? "" : "text-mute"}`} style={glass ? choiceHintStyle(on) : undefined}>
                 {item.hint}
               </Text>
             ) : null}

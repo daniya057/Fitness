@@ -8,8 +8,8 @@ import { lookOfFood, MACRO_TONE } from "./look";
 function MacroBadge({ kind, value }) {
   const tone = MACRO_TONE[kind];
   return (
-    <View className="rounded-[8px] px-2 py-1" style={{ backgroundColor: tone.fill }}>
-      <Text className="text-[11px] font-semibold" style={{ color: tone.ink }}>
+    <View className="rounded-[11px] px-2 py-1" style={{ backgroundColor: tone.fill }}>
+      <Text className="text-[12px] font-semibold" style={{ color: tone.ink }}>
         {tone.label} {value}
       </Text>
     </View>
@@ -22,7 +22,7 @@ export function MacroBadges({ protein, fat, carbs, extra }) {
       <MacroBadge kind="protein" value={protein} />
       <MacroBadge kind="fat" value={fat} />
       <MacroBadge kind="carbs" value={carbs} />
-      {extra ? <Text className="text-[11px] text-sage/90">{extra}</Text> : null}
+      {extra ? <Text className="text-[12px] text-sage">{extra}</Text> : null}
     </View>
   );
 }
@@ -33,7 +33,7 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
   const body = (
     <>
       <View
-        className="mr-3 h-12 w-12 items-center justify-center rounded-[10px]"
+        className="mr-3 h-12 w-12 items-center justify-center rounded-[14px]"
         style={{ backgroundColor: look.tint }}
       >
         <Text className="text-[22px] leading-7">{look.emoji}</Text>
@@ -42,7 +42,7 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
         <Text className="text-[15px] font-semibold leading-5 text-cream" numberOfLines={2}>
           {food.name || food.label}
         </Text>
-        <Text className="mt-0.5 text-[12px] text-sage">
+        <Text className="mt-0.5 text-[13px] text-sage">
           {hint || `${Math.round(food.kcal)} ккал / 100 г`}
         </Text>
         <MacroBadges protein={food.protein} fat={food.fat} carbs={food.carbs} />
@@ -51,7 +51,7 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
   );
 
   return (
-    <View className="mb-2 flex-row items-center rounded-[10px] px-3 py-3" style={glassStyle({ variant: "fill", borderRadius: 10 })}>
+    <View className="mb-2 flex-row items-center rounded-[14px] px-3 py-3" style={glassStyle({ variant: "fill", borderRadius: 14 })}>
       {onPress ? (
         <SoftPress
           sheen={false}
@@ -67,11 +67,11 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
       <SoftPress
         onPress={onAction}
         disabled={disabled}
-        className="h-11 w-11 items-center justify-center rounded-[8px]"
+        className="h-11 w-11 items-center justify-center rounded-[11px]"
         style={{
           width: 44,
           height: 44,
-          borderRadius: 8,
+          borderRadius: 11,
           backgroundColor: add ? getPalette().accent : "rgba(237,231,214,0.1)",
         }}
       >

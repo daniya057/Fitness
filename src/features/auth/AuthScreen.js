@@ -1,10 +1,11 @@
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Field, GhostButton, PrimaryButton } from "../../ui/kit";
 import { AmbientWash, glassStyle } from "../../ui/Glass";
 import { getPalette } from "../../ui/theme";
+import { hydrateKeys, readKey } from "../../lib/persist";
 import { useAuth } from "./AuthContext";
 
 export default function AuthScreen() {
@@ -18,6 +19,25 @@ export default function AuthScreen() {
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    hydrateKeys("fitness.auth.email")
+      .then(() => {
+        if (!alive) {
+          return;
+        }
+        const saved = readKey("fitness.auth.email");
+        if (saved) {
+          setEmail((prev) => prev || saved);
+          setMode((prev) => (prev === "register" ? "login" : prev));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const goLogin = () => {
     setError("");
@@ -88,8 +108,8 @@ export default function AuthScreen() {
         contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="mt-8 rounded-[12px] px-6 py-8" style={glassStyle({ borderRadius: 12 })}>
-          <Text className="text-[12px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
+        <View className="mt-8 rounded-[16px] px-6 py-8" style={glassStyle({ borderRadius: 16 })}>
+          <Text className="text-[13px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
             FITNESS
           </Text>
           <Text className="mt-2 text-[28px] font-semibold text-cream">{title}</Text>
@@ -123,12 +143,12 @@ export default function AuthScreen() {
             editable={!awaitingCode}
           />
           {mode === "reset" && !awaitingCode ? (
-            <Text className="mb-4 text-[13px] leading-5 text-sage/90">
+            <Text className="mb-4 text-[14px] leading-5 text-sage">
               Код придёт на почту. Письмо может идти до минуты. Если не дойдёт — покажем код здесь.
             </Text>
           ) : null}
           {mode === "reset" && awaitingCode ? (
-            <Text className="mb-4 text-[13px] leading-5 text-sage/90">
+            <Text className="mb-4 text-[14px] leading-5 text-sage">
               {code
                 ? "Код на 15 минут. Если письма нет — он уже в поле, можно сразу сменить пароль."
                 : "Если почта есть — код в письме, 15 минут. Письмо может идти до минуты."}
@@ -178,7 +198,7 @@ export default function AuthScreen() {
                 setAwaitingCode(false);
                 setMode("reset");
               }}
-              className="mb-4 self-start rounded-[8px] px-1 py-3"
+              className="mb-4 self-start rounded-[11px] px-1 py-3"
               hitSlop={8}
             >
               <Text className="text-[15px] font-medium" style={{ color: getPalette().accent }}>

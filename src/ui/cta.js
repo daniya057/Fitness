@@ -1,8 +1,8 @@
 export function ctaFill(color) {
   return {
     backgroundColor: color,
-    minHeight: 46,
-    borderRadius: 8,
+    minHeight: 48,
+    borderRadius: 11,
     paddingHorizontal: 22,
   };
 }

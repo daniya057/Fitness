@@ -28,8 +28,8 @@ src/features/
   avatar/
 src/lib/day.js            # сутки в часовом поясе человека
 src/ui/
-server/                   # API :8787, JSON-карточки людей
-data/users/               # файлы аккаунтов
+server/                   # API :8787, JSON-карточки людей (storage.js — путь к data/users)
+data/users/               # файлы аккаунтов (FITNESS_USERS_DIR / FITNESS_DATA_DIR / /var/data)
 data/content/             # каталоги тренировок, еды, блюд
 docs/
 ```
@@ -38,7 +38,8 @@ TanStack Query, папка `supabase/`, лента `features/feed` — цель,
 
 ## Состояние
 
-- **Сервер** — `data/users/{id}.json`, клиент дергает `/me`
+- **Сервер** — `data/users/{id}.json` (путь и атомарная запись — `server/storage.js`, `saveUser`), клиент дергает `/me`
+- **Клиент** — `AuthContext` кэширует профиль и почту в `src/lib/persist.js`, чтобы сессия переживала перезагрузку, сеть и холодный старт API
 - **Zustand** — идущая тренировка и таймер
 - Часовой пояс: поле `timeZone`, сутки `YYYY-MM-DD` в этой зоне (дефолт `Europe/Moscow`)
 

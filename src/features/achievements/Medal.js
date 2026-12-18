@@ -50,7 +50,7 @@ export function Medal({ Icon, open, hidden, progress = 0, size = 64 }) {
         style={{ top: 0, left: 0, width: size, height: size }}
       >
         {hidden ? (
-          <Text className="text-[22px] font-semibold text-sage/80">?</Text>
+          <Text className="text-[22px] font-semibold text-sage">?</Text>
         ) : (
           <Icon size={iconSize} color={ink} strokeWidth={open ? 2.2 : 1.7} fill={open ? ink : "none"} />
         )}

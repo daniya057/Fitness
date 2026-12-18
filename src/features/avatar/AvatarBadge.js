@@ -17,7 +17,7 @@ export function AvatarBadge({ user, size = "sm", hollow = false }) {
   const pad = Math.max(0, (layers.length - 1) * step);
   const inner = pack.box - 8;
   const photo = !hollow && user?.avatarFace === "photo" && user?.avatarPhoto;
-  const radius = size === "lg" ? 12 : 9;
+  const radius = size === "lg" ? 14 : 11;
 
   return (
     <View className="items-center justify-center" style={{ width: pack.box + pad, height: pack.box + pad }}>

@@ -8,7 +8,7 @@ import { useAuth } from "../auth/AuthContext";
 import { ACHIEVEMENTS, iconOf } from "./catalog";
 import { Medal } from "./Medal";
 
-const COLORS = ["#D89B5C", "#EBC9A6", "#EDE7D6", "#9AA38E", "#D89B5C", "#EBC9A6"];
+const COLORS = ["#D89B5C", "#EBC9A6", "#EDE7D6", "#B3BCA5", "#D89B5C", "#EBC9A6"];
 
 function ConfettiPiece({ x, drift, delay, color, w, h, rot, fall }) {
   const progress = useSharedValue(0);
@@ -42,7 +42,7 @@ function ConfettiPiece({ x, drift, delay, color, w, h, rot, fall }) {
           left: 0,
           width: w,
           height: h,
-          borderRadius: 2,
+          borderRadius: 4,
           backgroundColor: color,
         },
         style,
@@ -124,10 +124,10 @@ export function AchievementUnlock() {
     <Modal transparent statusBarTranslucent animationType="fade" onRequestClose={close}>
       <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: "rgba(0,0,0,0.55)" }}>
         <ConfettiBurst burstKey={item.id} />
-        <GlassPanel glow style={{ width: "100%", maxWidth: 360, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 28 }}>
+        <GlassPanel glow style={{ width: "100%", maxWidth: 360, borderRadius: 16, paddingHorizontal: 24, paddingVertical: 28 }}>
           <View className="items-center">
             <Medal Icon={Icon} open size={96} />
-            <Text className="mt-4 text-center text-[13px] font-medium tracking-[1.2px] text-accent">Новое достижение</Text>
+            <Text className="mt-4 text-center text-[14px] font-medium tracking-[1.2px] text-accent">Новое достижение</Text>
             <Text className="mt-2 text-center text-[24px] font-semibold text-cream">{item.title}</Text>
             {item.hint ? (
               <Text className="mt-2 text-center text-[14px] leading-5 text-sage">{item.hint}</Text>

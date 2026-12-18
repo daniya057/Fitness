@@ -49,8 +49,8 @@ export function glassStyle(extra) {
           borderColor: tone.line,
           ...(Platform.OS === "web"
             ? {
-                backgroundImage: "linear-gradient(180deg, rgba(35, 44, 34, 0.98), rgba(28, 36, 27, 0.98))",
-                boxShadow: thick ? "0 14px 32px rgba(0,0,0,0.26)" : "0 8px 20px rgba(0,0,0,0.18)",
+                backgroundImage: "linear-gradient(180deg, rgba(37, 47, 36, 0.98), rgba(29, 38, 28, 0.98))",
+                boxShadow: thick ? "0 14px 30px rgba(0,0,0,0.22)" : "0 8px 18px rgba(0,0,0,0.16)",
               }
             : {
                 backgroundColor: tone.panel,
@@ -167,7 +167,7 @@ export function GlassPanel({ children, style, delay = 0, glow = false }) {
           ? FadeIn.duration(380).delay(delay)
           : FadeInDown.duration(520).delay(delay).springify().damping(18).stiffness(150)
       }
-      style={[glassStyle({ borderRadius: 12 }), style]}
+      style={[glassStyle({ borderRadius: 16 }), style]}
     >
       {glow ? <Glow /> : null}
       {children}

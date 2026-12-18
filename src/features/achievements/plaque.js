@@ -19,19 +19,19 @@ function AchievementTile({ item, open, glass, plain, onPress }) {
           ? { width: 120 }
           : {
               width: 120,
-              borderRadius: 8,
+              borderRadius: 11,
               backgroundColor: open ? "rgba(216,155,92,0.14)" : "rgba(237,231,214,0.06)",
             }
       }
     >
       <Medal Icon={Icon} open={open} size={36} />
       <Text
-        className={`mt-1.5 w-full text-center text-[12px] font-semibold leading-4 ${ink}`}
+        className={`mt-1.5 w-full text-center text-[13px] font-semibold leading-4 ${ink}`}
         numberOfLines={2}
       >
         {item.title}
       </Text>
-      <Text className={`mt-0.5 w-full text-center text-[11px] leading-4 ${mute}`} numberOfLines={2}>
+      <Text className={`mt-0.5 w-full text-center text-[12px] leading-4 ${mute}`} numberOfLines={2}>
         {conditionOf(item)}
       </Text>
     </Pressable>
@@ -51,14 +51,14 @@ export function AchievementPlaque({ user, onPress, tone = "mint", framed = true,
 
   return (
     <View
-      className={`${framed ? "mt-8 rounded-[12px] py-4" : "mt-3 py-1"} ${glass || !framed ? "" : "bg-mint"}`}
-      style={framed && glass ? glassStyle({ borderRadius: 12 }) : undefined}
+      className={`${framed ? "mt-8 rounded-[16px] py-4" : "mt-3 py-1"} ${glass || !framed ? "" : "bg-mint"}`}
+      style={framed && glass ? glassStyle({ borderRadius: 16 }) : undefined}
     >
       <Pressable onPress={onPress} className={`mb-2 flex-row items-end justify-between ${framed ? "px-4" : ""}`}>
         <Text className={`font-semibold ${glass ? "text-[15px] text-cream" : "text-[15px] text-ink"}`}>
           {nearby ? "Ближайшая цель" : "Достижения"}
         </Text>
-        <Text className="text-[13px] font-semibold tabular-nums" style={{ color: glass ? getPalette().accent : "#2E7D32" }}>
+        <Text className="text-[14px] font-semibold tabular-nums" style={{ color: glass ? getPalette().accent : "#2E7D32" }}>
           {nearby ? "все" : `${have} / ${total}`}
         </Text>
       </Pressable>

@@ -64,8 +64,8 @@ export default function EmailVerifyScreen() {
         contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="mt-8 rounded-[12px] px-6 py-8" style={glassStyle({ borderRadius: 12 })}>
-          <Text className="text-[12px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
+        <View className="mt-8 rounded-[16px] px-6 py-8" style={glassStyle({ borderRadius: 16 })}>
+          <Text className="text-[13px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
             FITNESS
           </Text>
           <Text className="mt-2 text-[28px] font-semibold text-cream">Почта</Text>

@@ -19,9 +19,9 @@ export function ShieldNotice() {
   return (
     <Modal transparent statusBarTranslucent animationType="fade" onRequestClose={close}>
       <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
-        <GlassPanel glow style={{ width: "100%", maxWidth: 360, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 28 }}>
+        <GlassPanel glow style={{ width: "100%", maxWidth: 360, borderRadius: 16, paddingHorizontal: 24, paddingVertical: 28 }}>
           <View className="items-center">
-            <View className="h-16 w-16 items-center justify-center rounded-[8px]" style={glassStyle({ variant: "fill", borderRadius: 8 })}>
+            <View className="h-16 w-16 items-center justify-center rounded-[11px]" style={glassStyle({ variant: "fill", borderRadius: 11 })}>
               <Shield size={28} color={getPalette().accent} strokeWidth={1.8} fill={getPalette().accent} />
             </View>
             <Text className="mt-4 text-center text-[22px] font-semibold text-cream">Серия спасена щитом</Text>

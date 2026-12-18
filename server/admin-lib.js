@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = path.join(__dirname, "..");
+const { ROOT, USERS_DIR } = require("./storage");
 const ADMIN_DIR = path.join(ROOT, "keys", "admin");
 const CONTENT_DIR = path.join(ROOT, "data", "content");
 const CREDENTIALS_FILE = path.join(ADMIN_DIR, "credentials.json");
@@ -315,7 +315,7 @@ function userFilePath(id) {
   if (!/^[a-f0-9]{16}$/.test(id)) {
     return null;
   }
-  return path.join(ROOT, "data", "users", `${id}.json`);
+  return path.join(USERS_DIR, `${id}.json`);
 }
 
 function removeUserFile(id) {

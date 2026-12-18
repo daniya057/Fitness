@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { guessTimeZone, localDay } from "../../lib/day";
+import { readKey, writeKey } from "../../lib/persist";
 import { api, readToken, writeToken } from "./api";
 
 function withZone(payload = {}) {
@@ -12,9 +13,36 @@ function mePath() {
 
 const AuthContext = createContext(null);
 
+const USER_CACHE_KEY = "fitness.auth.user";
+const LAST_EMAIL_KEY = "fitness.auth.email";
+
+function readCachedUser() {
+  const raw = readKey(USER_CACHE_KEY);
+  if (!raw) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function rememberUser(next) {
+  writeKey(USER_CACHE_KEY, next ? JSON.stringify(next) : "");
+}
+
+function rememberEmail(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (clean) {
+    writeKey(LAST_EMAIL_KEY, clean);
+  }
+}
+
 function applySocial(data, setUser) {
   if (data?.user) {
     setUser(data.user);
+    rememberUser(data.user);
   }
   return {
     friends: data?.friends || [],
@@ -29,34 +57,59 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState("");
   const [booting, setBooting] = useState(true);
   const [emailCode, setEmailCode] = useState("");
+  const [needsSync, setNeedsSync] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    const cached = readCachedUser();
     readToken()
       .then((saved) => {
         if (!alive) {
           return null;
         }
         if (!saved) {
+          rememberUser(null);
           setBooting(false);
           return null;
         }
-        return api(mePath(), { token: saved }).then((data) => {
-          if (!alive) {
-            return;
-          }
-          setToken(saved);
-          setUser(data.user);
-        });
-      })
-      .catch((err) => {
-        // Стираем токен только если сервер точно его отверг.
-        // При холодном старте Render или пропаже сети сессия должна выжить.
-        if (err?.status === 401 || err?.status === 403) {
-          writeToken("");
+        setToken(saved);
+        if (cached) {
+          // Аккаунт из кэша показываем сразу, даже если API ещё не ответил.
+          setUser(cached);
+          setBooting(false);
         }
+        return api(mePath(), { token: saved })
+          .then((data) => {
+            if (!alive) {
+              return;
+            }
+            setUser(data.user);
+            rememberUser(data.user);
+            setNeedsSync(false);
+          })
+          .catch((err) => {
+            if (!alive) {
+              return;
+            }
+            // Стираем токен только если сервер точно его отверг.
+            // При холодном старте Render или пропаже сети аккаунт остаётся.
+            if (err?.status === 401 || err?.status === 403) {
+              writeToken("");
+              rememberUser(null);
+              setToken("");
+              setUser(null);
+              setNeedsSync(false);
+            } else if (cached) {
+              setNeedsSync(true);
+            }
+          })
+          .finally(() => {
+            if (alive && !cached) {
+              setBooting(false);
+            }
+          });
       })
-      .finally(() => {
+      .catch(() => {
         if (alive) {
           setBooting(false);
         }
@@ -65,6 +118,41 @@ export function AuthProvider({ children }) {
       alive = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!needsSync || !token) {
+      return undefined;
+    }
+    let alive = true;
+    const retry = () => {
+      api(mePath(), { token })
+        .then((data) => {
+          if (!alive) {
+            return;
+          }
+          setUser(data.user);
+          rememberUser(data.user);
+          setNeedsSync(false);
+        })
+        .catch((err) => {
+          if (!alive) {
+            return;
+          }
+          if (err?.status === 401 || err?.status === 403) {
+            writeToken("");
+            rememberUser(null);
+            setToken("");
+            setUser(null);
+            setNeedsSync(false);
+          }
+        });
+    };
+    const id = setInterval(retry, 12000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [needsSync, token]);
 
   useEffect(() => {
     if (!token) {
@@ -78,7 +166,10 @@ export function AuthProvider({ children }) {
       }
       day = next;
       api(mePath(), { token })
-        .then((data) => setUser(data.user))
+        .then((data) => {
+          setUser(data.user);
+          rememberUser(data.user);
+        })
         .catch(() => {});
     }, 15000);
     return () => clearInterval(id);
@@ -89,6 +180,8 @@ export function AuthProvider({ children }) {
     await writeToken(data.token);
     setToken(data.token);
     setUser(data.user);
+    rememberUser(data.user);
+    rememberEmail(payload?.email);
     setEmailCode(data.code || "");
     return data.user;
   }, []);
@@ -98,6 +191,8 @@ export function AuthProvider({ children }) {
     await writeToken(data.token);
     setToken(data.token);
     setUser(data.user);
+    rememberUser(data.user);
+    rememberEmail(payload?.email);
     return data.user;
   }, []);
 
@@ -111,6 +206,8 @@ export function AuthProvider({ children }) {
     await writeToken(data.token);
     setToken(data.token);
     setUser(data.user);
+    rememberUser(data.user);
+    rememberEmail(payload?.email);
     return data.user;
   }, []);
 
@@ -118,6 +215,7 @@ export function AuthProvider({ children }) {
     async (code) => {
       const data = await api("/email/verify", { method: "POST", token, body: { token, code } });
       setUser(data.user);
+      rememberUser(data.user);
       setEmailCode("");
       return data.user;
     },
@@ -137,8 +235,10 @@ export function AuthProvider({ children }) {
       // Выходим даже если сеть моргнула.
     }
     await writeToken("");
+    rememberUser(null);
     setToken("");
     setUser(null);
+    setNeedsSync(false);
     setEmailCode("");
   }, [token]);
 
@@ -150,6 +250,7 @@ export function AuthProvider({ children }) {
         body: withZone({ ...payload, token, onboardingDone: true }),
       });
       setUser(data.user);
+      rememberUser(data.user);
       return data.user;
     },
     [token]
@@ -159,6 +260,7 @@ export function AuthProvider({ children }) {
     async (payload) => {
       const data = await api("/me", { method: "PATCH", token, body: withZone({ ...payload, token }) });
       setUser(data.user);
+      rememberUser(data.user);
       return data.user;
     },
     [token]
@@ -170,6 +272,7 @@ export function AuthProvider({ children }) {
     }
     const data = await api(mePath(), { token });
     setUser(data.user);
+    rememberUser(data.user);
     return data.user;
   }, [token]);
 
@@ -241,6 +344,7 @@ export function AuthProvider({ children }) {
   const ackNudges = useCallback(async () => {
     const data = await api("/me", { method: "PATCH", token, body: withZone({ token, nudgeSeen: true }) });
     setUser(data.user);
+    rememberUser(data.user);
     return data.user;
   }, [token]);
 

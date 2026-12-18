@@ -15,17 +15,17 @@ export function StreakMark({ days, compact = false }) {
   }
   return (
     <View
-      className="min-w-[72px] items-center rounded-[10px] px-3 py-2"
+      className="min-w-[72px] items-center rounded-[14px] px-3 py-2"
       style={glassStyle({
         variant: "fill",
-        borderRadius: 10,
+        borderRadius: 14,
         backgroundColor: "rgba(216, 155, 92, 0.16)",
         borderColor: "rgba(216, 155, 92, 0.45)",
       })}
     >
       <Flame size={22} color={look.flame} fill={look.flame} strokeWidth={2.4} />
       <Text className="mt-0.5 text-[22px] font-semibold leading-6 tabular-nums text-cream">{look.days}</Text>
-      <Text className="text-[10px] leading-3 text-sage">дней</Text>
+      <Text className="text-[11px] leading-3 text-sage">дней</Text>
     </View>
   );
 }

@@ -7,6 +7,7 @@ import { captureInvite } from "../friends/invite";
 import { PendingInvite } from "../friends/PendingInvite";
 import { useAuth } from "./AuthContext";
 import AuthScreen from "./AuthScreen";
+import OnboardingScreen from "../onboarding/OnboardingScreen";
 
 function isAdminPath(pathname) {
   if (pathname?.startsWith("/admin")) {
@@ -43,6 +44,14 @@ export function AuthGate({ children }) {
 
   if (!user) {
     return <AuthScreen />;
+  }
+
+  if (!user.onboardingDone) {
+    return <OnboardingScreen />;
+  }
+
+  if (!user.quizDone) {
+    return <OnboardingScreen extra />;
   }
 
   return (

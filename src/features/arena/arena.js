@@ -26,7 +26,7 @@ import { localHour, zoneOf } from "../../lib/day";
 
 const ACCENT = "#D89B5C";
 const SOFT = "#EBC9A6";
-const SAGE = "#9AA38E";
+const SAGE = "#B3BCA5";
 const CREAM = "#EDE7D6";
 const INK = "#1A1710";
 const WEB = Platform.OS === "web";
@@ -127,7 +127,7 @@ function StatCell({ label, value, divider = false }) {
       style={divider ? { borderLeftWidth: 1, borderLeftColor: "rgba(237,231,214,0.10)" } : null}
     >
       <Text className="text-[24px] font-bold tabular-nums text-cream">{value}</Text>
-      <Text className="mt-0.5 text-[11.5px] text-sage">{label}</Text>
+      <Text className="mt-0.5 text-[12.5px] text-sage">{label}</Text>
     </View>
   );
 }
@@ -166,7 +166,7 @@ function WeightFill({ progress }) {
           {
             height: "100%",
             width: "100%",
-            borderRadius: 2,
+            borderRadius: 4,
             backgroundColor: getPalette().bar,
           },
           style,
@@ -211,9 +211,9 @@ function Ruler({ days }) {
           <Text
             style={{
               fontFamily: MONO,
-              fontSize: 10.5,
+              fontSize: 12.5,
               fontWeight: "600",
-              color: item.current ? CREAM : "rgba(237,231,214,0.6)",
+              color: item.current ? CREAM : "rgba(237,231,214,0.82)",
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -223,10 +223,10 @@ function Ruler({ days }) {
             style={{
               marginTop: 2,
               fontFamily: MONO,
-              fontSize: 8.5,
+              fontSize: 11,
               fontWeight: "600",
               letterSpacing: 0.5,
-              color: item.current ? SAGE : "rgba(154,163,142,0.6)",
+              color: item.current ? SAGE : "rgba(179,188,165,0.92)",
             }}
           >
             {item.label}
@@ -305,7 +305,7 @@ export default function ArenaScreen() {
         <View className="mb-3 flex-row items-start justify-between pt-2">
           <View className="min-w-0 flex-1 pr-3">
             <Text
-              className="text-[10px] font-semibold"
+              className="text-[11px] font-semibold"
               style={{ fontFamily: MONO, letterSpacing: 1.2, color: SAGE }}
               numberOfLines={1}
             >
@@ -325,7 +325,7 @@ export default function ArenaScreen() {
         <GlassPanel
           delay={0}
           style={{
-            borderRadius: 10,
+            borderRadius: 14,
             borderLeftWidth: 3,
             borderLeftColor: ACCENT,
             paddingTop: 13,
@@ -337,7 +337,7 @@ export default function ArenaScreen() {
         >
           <View className="flex-row items-center justify-between">
             <Text
-              className="text-[10px] font-semibold"
+              className="text-[11px] font-semibold"
               style={{ fontFamily: MONO, letterSpacing: 1.4, color: ACCENT }}
             >
               СЕРИЯ
@@ -345,7 +345,7 @@ export default function ArenaScreen() {
             <View
               className="flex-row items-center"
               style={{
-                borderRadius: 6,
+                borderRadius: 9,
                 borderWidth: 1,
                 borderColor: "rgba(216,155,92,0.42)",
                 paddingHorizontal: 8,
@@ -354,7 +354,7 @@ export default function ArenaScreen() {
             >
               <Shield size={12} color={ACCENT} strokeWidth={2} />
               <Text
-                className="ml-1.5 text-[11px] font-semibold"
+                className="ml-1.5 text-[12px] font-semibold"
                 style={{ color: SOFT }}
               >
                 {freezesLeft} {freezeWord(freezesLeft)}
@@ -374,7 +374,7 @@ export default function ArenaScreen() {
 
           <Ruler days={weekDays} />
 
-          <Text className="mt-2 text-[12.5px] leading-[17px] text-sage">
+          <Text className="mt-2 text-[13.5px] leading-[17px] text-sage">
             {streak === 0
               ? "Закрой сегодня — будет 1. Щит спасёт, если день выпадет."
               : `Закрой сегодня — будет ${streak + 1}. Щит спасёт, если день выпадет.`}
@@ -399,7 +399,7 @@ export default function ArenaScreen() {
         {warmups.length > 0 && !restDay ? (
           <View className="mt-5">
             <Text
-              className="text-[10px] font-semibold"
+              className="text-[11px] font-semibold"
               style={{ fontFamily: MONO, letterSpacing: 1.8, color: ACCENT }}
             >
               1 МИНУТА
@@ -414,17 +414,17 @@ export default function ArenaScreen() {
                   <Pressable
                     key={item.id}
                     onPress={() => openWarmup(item)}
-                    className="flex-1 rounded-[8px] px-3 py-3.5"
+                    className="flex-1 rounded-[11px] px-3 py-3.5"
                     style={glassStyle({
                       variant: "fill",
-                      borderRadius: 8,
+                      borderRadius: 11,
                       backgroundColor: on ? "rgba(216,155,92,0.16)" : undefined,
                       borderColor: on ? "rgba(216,155,92,0.45)" : undefined,
                     })}
                   >
                     <Icon size={18} color={on ? ACCENT : "rgba(237,231,214,0.72)"} strokeWidth={1.9} />
                     <Text className="mt-2 text-[14px] font-semibold text-cream">{evening ? "Вечер" : "Утро"}</Text>
-                    <Text className="mt-0.5 text-[11px] text-sage/90">{on ? "уже сегодня" : "1 мин"}</Text>
+                    <Text className="mt-0.5 text-[12px] text-sage">{on ? "уже сегодня" : "1 мин"}</Text>
                   </Pressable>
                 );
               })}
@@ -434,23 +434,23 @@ export default function ArenaScreen() {
 
         <Pressable
           onPress={openCalories}
-          className="mt-5 flex-row rounded-[10px] px-4 py-4"
-          style={glassStyle({ borderRadius: 10 })}
+          className="mt-5 flex-row rounded-[14px] px-4 py-4"
+          style={glassStyle({ borderRadius: 14 })}
         >
           <StatCell label="Цель, ккал" value={target.kcal} />
           <StatCell label="Съедено" value={eaten} divider />
         </Pressable>
 
         {hideDailies ? (
-          <Text className="mt-5 text-center text-[12px] leading-4 text-sage/90">
+          <Text className="mt-5 text-center text-[13px] leading-4 text-sage">
             Сегодня один список: карточка плана выше. {user?.daily?.shieldGranted ? "Щит за сегодня уже есть." : "Закроешь план — будет щит."}
           </Text>
         ) : (
-          <View className="mt-4 rounded-[10px] px-4 pb-0.5 pt-3" style={glassStyle({ borderRadius: 10 })}>
+          <View className="mt-4 rounded-[14px] px-4 pb-0.5 pt-3" style={glassStyle({ borderRadius: 14 })}>
             <View className="flex-row items-baseline justify-between">
               <Text className="text-[15px] font-semibold text-cream">Задания дня</Text>
               <Text
-                className="text-[12px]"
+                className="text-[13px]"
                 style={{ fontFamily: MONO, color: SAGE, fontVariant: ["tabular-nums"] }}
               >
                 {dailyDone.size} / {taskTotal}
@@ -474,8 +474,8 @@ export default function ArenaScreen() {
                     }}
                   >
                     <Text
-                      className="mr-2.5 text-[10px]"
-                      style={{ fontFamily: MONO, color: "rgba(154,163,142,0.8)", width: 18 }}
+                      className="mr-2.5 text-[11px]"
+                      style={{ fontFamily: MONO, color: "rgba(179,188,165,0.8)", width: 18 }}
                     >
                       {pad(index + 1)}
                     </Text>
@@ -484,7 +484,7 @@ export default function ArenaScreen() {
                       style={{
                         width: 20,
                         height: 20,
-                        borderRadius: 4,
+                        borderRadius: 6,
                         borderWidth: 1.5,
                         borderColor: on ? ACCENT : "rgba(216,155,92,0.5)",
                         backgroundColor: on ? ACCENT : "transparent",
@@ -494,7 +494,7 @@ export default function ArenaScreen() {
                     </View>
                     <View className="min-w-0 flex-1">
                       <Text className="text-[14px] font-semibold text-cream">{task.title}</Text>
-                      <Text className="mt-0.5 text-[11.5px] leading-4 text-sage/80">{task.hint}</Text>
+                      <Text className="mt-0.5 text-[12.5px] leading-4 text-sage">{task.hint}</Text>
                     </View>
                   </Pressable>
                 );
@@ -504,25 +504,25 @@ export default function ArenaScreen() {
         )}
 
         <View
-          className="mt-4 rounded-[10px] px-4 py-3.5"
-          style={glassStyle({ borderRadius: 10 })}
+          className="mt-4 rounded-[14px] px-4 py-3.5"
+          style={glassStyle({ borderRadius: 14 })}
         >
           <View className="mb-2.5 flex-row items-center justify-between">
-            <Text className="text-[12.5px] text-sage">
+            <Text className="text-[13.5px] text-sage">
               Текущий: <Text className="font-semibold text-cream">{Number(weight.current).toFixed(1)} кг</Text>
             </Text>
-            <Text className="text-[12.5px] text-sage">
+            <Text className="text-[13.5px] text-sage">
               Цель: <Text className="font-semibold text-cream">{Number(weight.goal).toFixed(1)} кг</Text>
             </Text>
           </View>
-          <View className="h-2 overflow-hidden rounded-[2px]" style={{ backgroundColor: "rgba(237,231,214,0.10)" }}>
+          <View className="h-2 overflow-hidden rounded-[4px]" style={{ backgroundColor: "rgba(237,231,214,0.10)" }}>
             <WeightFill progress={toGoal} />
           </View>
         </View>
 
         <View className="mt-4 flex-row items-baseline justify-between">
           <Text
-            className="text-[10px] font-semibold"
+            className="text-[11px] font-semibold"
             style={{ fontFamily: MONO, letterSpacing: 1.3, color: SAGE }}
           >
             ДО КОНЦА ДНЯ
@@ -534,7 +534,7 @@ export default function ArenaScreen() {
             {day.clock}
           </Text>
         </View>
-        <Text className="mt-0.5 text-[11.5px] leading-4 text-sage/85">
+        <Text className="mt-0.5 text-[12.5px] leading-4 text-sage">
           {eveningOpen
             ? planItem?.rest
               ? "День ещё открыт. Хватит короткой разминки — серия засчитается."

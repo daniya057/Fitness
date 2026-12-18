@@ -15,8 +15,8 @@ export function AdviceView({ user, onOpen }) {
 
   return (
     <View>
-      <View className="mb-5 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
-        <Text className="text-[13px] text-sage">Собрали из твоих ответов</Text>
+      <View className="mb-5 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16 })}>
+        <Text className="text-[14px] text-sage">Собрали из твоих ответов</Text>
         <Text className="mt-1 text-[22px] font-semibold text-cream">{FOCUS_LABELS[quiz.focus]}</Text>
         {load ? (
           <Text className="mt-2 text-[14px]" style={{ color: getPalette().accent }}>
@@ -28,27 +28,27 @@ export function AdviceView({ user, onOpen }) {
 
       {plan.length ? <WeekPlan user={user} onOpen={onOpen} /> : null}
 
-      <View className="mb-5 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
-        <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">ПИТАНИЕ</Text>
+      <View className="mb-5 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16 })}>
+        <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">ПИТАНИЕ</Text>
         <Text className="mt-2 text-[32px] font-semibold text-cream">{macros.kcal}</Text>
-        <Text className="text-[13px] text-sage">ккал в день · {macros.meals} приёма</Text>
+        <Text className="text-[14px] text-sage">ккал в день · {macros.meals} приёма</Text>
         <View className="mt-4 flex-row">
           <MacroCell label="Белок" value={`${macros.protein} г`} />
           <MacroCell label="Жиры" value={`${macros.fat} г`} />
           <MacroCell label="Углеводы" value={`${macros.carbs} г`} />
         </View>
         {macros.safe ? (
-          <Text className="mt-3 text-[13px] leading-5 text-sage">
+          <Text className="mt-3 text-[14px] leading-5 text-sage">
             Дефицит не предлагаем: возраст до 18 или ИМТ ниже нормы.
           </Text>
         ) : null}
       </View>
 
       {hints.length ? (
-        <View className="mb-5 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
-          <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">ОРИЕНТИР ПО РАЦИОНУ</Text>
+        <View className="mb-5 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16 })}>
+          <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">ОРИЕНТИР ПО РАЦИОНУ</Text>
           {hints.map((line) => (
-            <Text key={line} className="mt-2 text-[14px] leading-5 text-cream/80">
+            <Text key={line} className="mt-2 text-[14px] leading-5 text-cream">
               {line}
             </Text>
           ))}
@@ -62,7 +62,7 @@ function MacroCell({ label, value }) {
   return (
     <View className="flex-1">
       <Text className="text-[18px] font-semibold text-cream">{value}</Text>
-      <Text className="mt-0.5 text-[12px] text-sage/90">{label}</Text>
+      <Text className="mt-0.5 text-[13px] text-sage">{label}</Text>
     </View>
   );
 }

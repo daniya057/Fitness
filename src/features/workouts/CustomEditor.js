@@ -23,20 +23,20 @@ function Qty({ label, value, min, max, onChange }) {
 
   return (
     <View className="flex-1">
-      <Text className="mb-2 text-[11px] text-sage/90">{label}</Text>
+      <Text className="mb-2 text-[12px] text-sage">{label}</Text>
       <View className="flex-row items-center">
         <SoftPress
           onPress={() => bump(-1)}
-          className="h-11 w-11 items-center justify-center rounded-[8px]"
-          style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: "rgba(237,231,214,0.08)" }}
+          className="h-11 w-11 items-center justify-center rounded-[11px]"
+          style={{ width: 44, height: 44, borderRadius: 11, backgroundColor: "rgba(237,231,214,0.08)" }}
         >
           <Minus size={16} color={getPalette().ink} strokeWidth={2} />
         </SoftPress>
         <Text className="mx-2 w-8 text-center text-[16px] font-semibold text-cream">{value}</Text>
         <SoftPress
           onPress={() => bump(1)}
-          className="h-11 w-11 items-center justify-center rounded-[8px]"
-          style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: "rgba(237,231,214,0.08)" }}
+          className="h-11 w-11 items-center justify-center rounded-[11px]"
+          style={{ width: 44, height: 44, borderRadius: 11, backgroundColor: "rgba(237,231,214,0.08)" }}
         >
           <Plus size={16} color={getPalette().ink} strokeWidth={2} />
         </SoftPress>
@@ -130,7 +130,7 @@ export function CustomEditor({ onClose }) {
         </Text>
 
         {moves.map((item) => (
-          <View key={item.key} className="mb-3 rounded-[8px] px-4 py-3" style={glassStyle({ borderRadius: 8 })}>
+          <View key={item.key} className="mb-3 rounded-[11px] px-4 py-3" style={glassStyle({ borderRadius: 11 })}>
             <View className="flex-row items-center justify-between">
               <Text className="mr-3 flex-1 text-[16px] font-semibold text-cream">{item.title}</Text>
               <Pressable
@@ -167,14 +167,14 @@ export function CustomEditor({ onClose }) {
           <Text className="mb-4 text-[14px] text-sage">Дальше не влезет — убери одно или сохрани.</Text>
         ) : (
           <>
-            <Text className="mb-2 text-[12px] font-medium tracking-[0.8px] text-sage">
+            <Text className="mb-2 text-[13px] font-medium tracking-[0.8px] text-sage">
               {moves.length ? "Следующее упражнение" : "Упражнение"}
             </Text>
             <View className="mb-3 flex-row items-center" style={{ gap: 8 }}>
               <TextInput
-                className="flex-1 rounded-[10px] px-4 text-[16px] text-cream"
+                className="flex-1 rounded-[14px] px-4 text-[16px] text-cream"
                 placeholder="Найди или напиши своё"
-                placeholderTextColor="#8A8A8A"
+                placeholderTextColor="#A9B29C"
                 value={query}
                 onChangeText={(value) => {
                   setQuery(value);
@@ -184,13 +184,13 @@ export function CustomEditor({ onClose }) {
                 onSubmitEditing={() => addMove(query)}
                 style={[
                   { minHeight: 48, paddingVertical: 12 },
-                  glassStyle({ variant: "fill", borderRadius: 8 }),
+                  glassStyle({ variant: "fill", borderRadius: 11 }),
                 ]}
               />
               <SoftPress
                 onPress={() => addMove(query.trim() || hits[0] || "")}
-                className="h-12 w-12 items-center justify-center rounded-[8px]"
-                style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: getPalette().accent }}
+                className="h-12 w-12 items-center justify-center rounded-[11px]"
+                style={{ width: 48, height: 48, borderRadius: 11, backgroundColor: getPalette().accent }}
               >
                 <Plus size={20} color="#FFFFFF" strokeWidth={2.2} />
               </SoftPress>
@@ -201,8 +201,8 @@ export function CustomEditor({ onClose }) {
                   <Pressable
                     key={title}
                     onPress={() => addMove(title)}
-                    className="mb-2 rounded-[8px] px-4 py-3"
-                    style={glassStyle({ variant: "fill", borderRadius: 8 })}
+                    className="mb-2 rounded-[11px] px-4 py-3"
+                    style={glassStyle({ variant: "fill", borderRadius: 11 })}
                   >
                     <Text className="text-[15px] text-cream">{title}</Text>
                   </Pressable>

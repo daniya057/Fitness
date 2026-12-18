@@ -30,30 +30,30 @@ function Ingredient({ item, last }) {
       style={last ? null : { borderBottomWidth: 1, borderBottomColor: "rgba(237,231,214,0.08)" }}
     >
       <Text className="mr-2 text-[15px]">{look.emoji}</Text>
-      <Text className="flex-1 text-[13px] leading-5 text-cream/85" numberOfLines={1}>
+      <Text className="flex-1 text-[14px] leading-5 text-cream" numberOfLines={1}>
         {item.name}
       </Text>
-      <Text className="ml-2 w-[52px] text-right text-[13px] text-sage">{item.grams} г</Text>
-      <Text className="ml-2 w-[56px] text-right text-[13px] font-medium text-cream/80">{formatPrice(item.price)}</Text>
+      <Text className="ml-2 w-[52px] text-right text-[14px] text-sage">{item.grams} г</Text>
+      <Text className="ml-2 w-[56px] text-right text-[14px] font-medium text-cream">{formatPrice(item.price)}</Text>
     </View>
   );
 }
 
 function MealCard({ meal, added, busy, onAdd, onBan }) {
   return (
-    <View className="mt-3 rounded-[10px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 10 })}>
+    <View className="mt-3 rounded-[14px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 14 })}>
       <View className="flex-row items-center">
         <Text className="mr-2 text-[18px]">{SLOT_EMOJI[meal.slot] || "🍽️"}</Text>
-        <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">{meal.slotLabel.toUpperCase()}</Text>
+        <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">{meal.slotLabel.toUpperCase()}</Text>
         <View className="flex-1" />
-        <Text className="text-[12px] text-sage/90">~{meal.targetKcal} ккал</Text>
+        <Text className="text-[13px] text-sage">~{meal.targetKcal} ккал</Text>
       </View>
       <Text className="mt-2 text-[17px] font-semibold leading-6 text-cream">{meal.title}</Text>
       <View className="mt-2 flex-row items-center">
         <Text className="text-[22px] font-semibold text-cream">{meal.kcal}</Text>
-        <Text className="ml-1 text-[13px] text-sage">ккал</Text>
+        <Text className="ml-1 text-[14px] text-sage">ккал</Text>
         <View className="flex-1" />
-        <View className="flex-row items-center rounded-[8px] px-3 py-1.5" style={{ backgroundColor: "rgba(216,155,92,0.14)" }}>
+        <View className="flex-row items-center rounded-[11px] px-3 py-1.5" style={{ backgroundColor: "rgba(216,155,92,0.14)" }}>
           <ShoppingBasket size={14} color={getPalette().accent} strokeWidth={2.2} />
           <Text className="ml-1.5 text-[14px] font-semibold" style={{ color: getPalette().accent }}>
             {formatPrice(meal.price)}
@@ -62,7 +62,7 @@ function MealCard({ meal, added, busy, onAdd, onBan }) {
       </View>
       <MacroBadges protein={meal.protein} fat={meal.fat} carbs={meal.carbs} />
 
-      <Text className="mt-4 text-[11px] font-medium tracking-[1.2px] text-sage/90">ПРОДУКТЫ</Text>
+      <Text className="mt-4 text-[12px] font-medium tracking-[1.2px] text-sage">ПРОДУКТЫ</Text>
       <View className="mt-1">
         {meal.ingredients.map((item, index) => (
           <Ingredient key={`${meal.id}-${item.foodId}`} item={item} last={index === meal.ingredients.length - 1} />
@@ -72,10 +72,10 @@ function MealCard({ meal, added, busy, onAdd, onBan }) {
       <SoftPress
         onPress={onAdd}
         disabled={busy || added}
-        className="mt-4 flex-row items-center justify-center rounded-[8px]"
+        className="mt-4 flex-row items-center justify-center rounded-[11px]"
         style={{
           minHeight: 44,
-          borderRadius: 8,
+          borderRadius: 11,
           backgroundColor: added ? "rgba(237,231,214,0.1)" : getPalette().accent,
         }}
       >
@@ -94,12 +94,12 @@ function MealCard({ meal, added, busy, onAdd, onBan }) {
         sheen={false}
         onPress={onBan}
         disabled={busy}
-        className="mt-2 flex-row items-center justify-center rounded-[8px]"
+        className="mt-2 flex-row items-center justify-center rounded-[11px]"
         style={{ minHeight: 40 }}
       >
         <View className="flex-row items-center">
           <Ban size={15} color="rgba(237,231,214,0.55)" strokeWidth={2.2} />
-          <Text className="ml-2 text-[13px] font-semibold text-sage">Не предлагать это блюдо</Text>
+          <Text className="ml-2 text-[14px] font-semibold text-sage">Не предлагать это блюдо</Text>
         </View>
       </SoftPress>
     </View>
@@ -109,11 +109,11 @@ function MealCard({ meal, added, busy, onAdd, onBan }) {
 function BlacklistPanel({ chips, onChange, busy, error, onSave, onClose }) {
   return (
     <View className="mt-4">
-      <Text className="mb-3 text-[13px] leading-5 text-sage">
+      <Text className="mb-3 text-[14px] leading-5 text-sage">
         Продукты и блюда из списка рацион больше не предложит.
       </Text>
       <FoodSkipEditor values={chips} onChange={onChange} />
-      {error ? <Text className="mt-3 text-[13px] text-accent">{error}</Text> : null}
+      {error ? <Text className="mt-3 text-[14px] text-accent">{error}</Text> : null}
       <View className="mt-4">
         <PrimaryButton glass label="Сохранить список" busy={busy} onPress={onSave} />
       </View>
@@ -179,10 +179,10 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
 
   if (!plan) {
     return (
-      <View className="mt-4 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12, backgroundColor: "rgba(216,155,92,0.08)" })}>
+      <View className="mt-4 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16, backgroundColor: "rgba(216,155,92,0.08)" })}>
         <View className="flex-row items-center">
           <View
-            className="mr-3 h-11 w-11 items-center justify-center rounded-[10px]"
+            className="mr-3 h-11 w-11 items-center justify-center rounded-[14px]"
             style={{ backgroundColor: "rgba(216,155,92,0.16)" }}
           >
             <ChefHat size={22} color={getPalette().accent} strokeWidth={2.2} />
@@ -197,7 +197,7 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
                     ? "Рацион на остаток"
                     : "Рацион на день"}
             </Text>
-            <Text className="mt-0.5 text-[13px] leading-5 text-sage">{leftoverCopy(leftover)}</Text>
+            <Text className="mt-0.5 text-[14px] leading-5 text-sage">{leftoverCopy(leftover)}</Text>
           </View>
         </View>
         <View className="mt-4 flex-row items-center">
@@ -210,17 +210,17 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
           </View>
           <SoftPress
             onPress={listOpen ? () => setListOpen(false) : openList}
-            className="items-center justify-center rounded-[8px] px-3"
+            className="items-center justify-center rounded-[11px] px-3"
             accessibilityLabel="Чёрный список"
             style={{
               minHeight: 52,
-              borderRadius: 8,
+              borderRadius: 11,
               backgroundColor: listOpen ? "rgba(216,155,92,0.22)" : "rgba(237,231,214,0.1)",
             }}
           >
             <View className="flex-row items-center">
               <Ban size={16} color={listOpen ? getPalette().accent : "#EDE7D6"} strokeWidth={2.2} />
-              <Text className="ml-1.5 text-[13px] font-semibold" style={{ color: listOpen ? getPalette().accent : "#EDE7D6" }}>
+              <Text className="ml-1.5 text-[14px] font-semibold" style={{ color: listOpen ? getPalette().accent : "#EDE7D6" }}>
                 Не предлагать
               </Text>
             </View>
@@ -245,8 +245,8 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
     <SoftPress
       sheen={false}
       onPress={store.toggleCollapsed}
-      className="items-center justify-center rounded-[8px]"
-      style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), width: 40, height: 40 }}
+      className="items-center justify-center rounded-[11px]"
+      style={{ ...glassStyle({ variant: "fill", borderRadius: 11 }), width: 40, height: 40 }}
     >
       {collapsed ? (
         <ChevronDown size={18} color="#EDE7D6" strokeWidth={2.4} />
@@ -258,13 +258,13 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
 
   if (collapsed) {
     return (
-      <View className="mt-4 rounded-[12px] px-5 py-4" style={glassStyle({ borderRadius: 12 })}>
+      <View className="mt-4 rounded-[16px] px-5 py-4" style={glassStyle({ borderRadius: 16 })}>
         <View className="flex-row items-center">
           <View className="flex-1 pr-3">
-            <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">
+            <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">
               {plan.leftover?.kind === "rest" || plan.leftover?.kind === "snack" ? "ОСТАТОК ДНЯ" : "РАЦИОН"}
             </Text>
-            <Text className="mt-1 text-[14px] text-cream/85">
+            <Text className="mt-1 text-[14px] text-cream">
               {leftoverHeadline(plan)}
               {count > 0 ? ` · ≈ ${formatPrice(plan.totals.price)}` : ""}
             </Text>
@@ -291,7 +291,7 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
                 {added ? (
                   <Check size={16} color={getPalette().accent} strokeWidth={2.6} />
                 ) : (
-                  <Text className="ml-2 text-[13px] text-sage">{meal.kcal} ккал</Text>
+                  <Text className="ml-2 text-[14px] text-sage">{meal.kcal} ккал</Text>
                 )}
               </View>
             );
@@ -302,17 +302,17 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
   }
 
   return (
-    <View className="mt-4 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
+    <View className="mt-4 rounded-[16px] px-5 py-5" style={glassStyle({ borderRadius: 16 })}>
       <View className="flex-row items-start">
         <View className="flex-1 pr-2">
-          <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">
+          <Text className="text-[13px] font-medium tracking-[1.2px] text-sage">
             {plan.leftover?.kind === "rest" || plan.leftover?.kind === "snack"
               ? "ОСТАТОК ДНЯ"
               : plan.leftover?.kind === "enough"
                 ? "РАЦИОН"
                 : "РАЦИОН"}
           </Text>
-          <Text className="mt-1 text-[15px] leading-5 text-cream/85">{leftoverHeadline(plan)}</Text>
+          <Text className="mt-1 text-[15px] leading-5 text-cream">{leftoverHeadline(plan)}</Text>
         </View>
         {toggle}
       </View>
@@ -320,28 +320,28 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
         {count > 0 ? (
           <SoftPress
             onPress={reroll}
-            className="mr-2 flex-row items-center rounded-[8px] px-3"
-            style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 40 }}
+            className="mr-2 flex-row items-center rounded-[11px] px-3"
+            style={{ ...glassStyle({ variant: "fill", borderRadius: 11 }), minHeight: 40 }}
           >
             <View className="flex-row items-center">
               <RefreshCw size={15} color="#EDE7D6" strokeWidth={2.2} />
-              <Text className="ml-1.5 text-[13px] font-semibold text-cream">Другой</Text>
+              <Text className="ml-1.5 text-[14px] font-semibold text-cream">Другой</Text>
             </View>
           </SoftPress>
         ) : null}
         <SoftPress
           onPress={listOpen ? () => setListOpen(false) : openList}
-          className="flex-1 items-center justify-center rounded-[8px] px-3"
+          className="flex-1 items-center justify-center rounded-[11px] px-3"
           accessibilityLabel="Чёрный список"
           style={{
-            ...glassStyle({ variant: "fill", borderRadius: 8 }),
+            ...glassStyle({ variant: "fill", borderRadius: 11 }),
             minHeight: 40,
             backgroundColor: listOpen ? "rgba(216,155,92,0.22)" : undefined,
           }}
         >
           <View className="flex-row items-center">
             <Ban size={15} color={listOpen ? getPalette().accent : "#EDE7D6"} strokeWidth={2.2} />
-            <Text className="ml-1.5 text-[13px] font-semibold" style={{ color: listOpen ? getPalette().accent : "#EDE7D6" }}>
+            <Text className="ml-1.5 text-[14px] font-semibold" style={{ color: listOpen ? getPalette().accent : "#EDE7D6" }}>
               Не предлагать
             </Text>
           </View>
@@ -360,7 +360,7 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
       ) : null}
 
       {plan.leftover && plan.leftover.kind !== "full" ? (
-        <Text className="mt-3 text-[13px] leading-5 text-sage">{leftoverCopy(plan.leftover)}</Text>
+        <Text className="mt-3 text-[14px] leading-5 text-sage">{leftoverCopy(plan.leftover)}</Text>
       ) : null}
 
       {plan.meals.map((meal) => (
@@ -375,17 +375,17 @@ export function MealPlanCard({ user, busy, eatenKcal = 0, onAddItem }) {
       ))}
 
       {count > 0 ? (
-        <View className="mt-4 flex-row items-center justify-between rounded-[10px] px-4 py-3" style={{ backgroundColor: "rgba(237,231,214,0.06)" }}>
+        <View className="mt-4 flex-row items-center justify-between rounded-[14px] px-4 py-3" style={{ backgroundColor: "rgba(237,231,214,0.06)" }}>
           <View>
-            <Text className="text-[12px] text-sage">Продукты на день</Text>
-            <Text className="mt-0.5 text-[13px] text-cream/80">
+            <Text className="text-[13px] text-sage">Продукты на день</Text>
+            <Text className="mt-0.5 text-[14px] text-cream">
               Б {plan.totals.protein} · Ж {plan.totals.fat} · У {plan.totals.carbs}
             </Text>
           </View>
           <Text className="text-[20px] font-semibold text-cream">≈ {formatPrice(plan.totals.price)}</Text>
         </View>
       ) : null}
-      <Text className="mt-3 text-[12px] leading-4 text-sage/90">
+      <Text className="mt-3 text-[13px] leading-4 text-sage">
         {plan.leftover?.kind === "enough"
           ? "Если проголодаешься — добавь перекус в дневник вручную."
           : "Цены — ориентир по средним ценам магазинов, в твоём городе могут отличаться."}

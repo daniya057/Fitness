@@ -87,14 +87,14 @@ export default function TabsLayout() {
               ) : null}
               <tab.Icon
                 size={21}
-                color={active ? palette.accent : "rgba(154,163,142,0.62)"}
+                color={active ? palette.accent : "rgba(179,188,165,0.62)"}
                 strokeWidth={active ? 2 : 1.8}
               />
               {/* Подпись есть всегда, чтобы высота бара не прыгала между экранами. */}
               <Text
-                className="mt-1 text-[10px] font-bold leading-[12px]"
+                className="mt-1 text-[11px] font-bold leading-[12px]"
                 numberOfLines={1}
-                style={{ color: active ? INK : "rgba(154,163,142,0.62)", opacity: active ? 1 : 0 }}
+                style={{ color: active ? INK : "rgba(179,188,165,0.62)", opacity: active ? 1 : 0 }}
               >
                 {tab.label}
               </Text>

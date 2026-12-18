@@ -21,10 +21,10 @@ export function NudgeBanner() {
         ackNudges().catch(() => {});
         router.replace("/workouts");
       }}
-      className="mb-3 rounded-[12px] px-5"
+      className="mb-3 rounded-[16px] px-5"
       style={{
         ...glassStyle({
-          borderRadius: 12,
+          borderRadius: 16,
           backgroundColor: "rgba(216,155,92,0.16)",
         }),
         minHeight: 64,
@@ -33,7 +33,7 @@ export function NudgeBanner() {
       }}
     >
       <Text className="text-[16px] font-semibold text-cream">{latest.fromName} позвал на тренировку</Text>
-      <Text className="mt-1 text-[13px]" style={{ color: getPalette().accent }}>
+      <Text className="mt-1 text-[14px]" style={{ color: getPalette().accent }}>
         Открыть тренировки
       </Text>
     </SoftPress>

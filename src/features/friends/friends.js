@@ -22,12 +22,12 @@ function FriendCard({ person, onNudge, onRemove, busy }) {
     router.push(`/person/${person.id}`);
   };
   return (
-    <View className="mb-3 rounded-[12px] px-4 py-4" style={glassStyle({ borderRadius: 12 })}>
+    <View className="mb-3 rounded-[16px] px-4 py-4" style={glassStyle({ borderRadius: 16 })}>
       <Pressable onPress={openProfile} className="flex-row items-center">
         <AvatarBadge user={person} size="sm" />
         <View className="ml-3 flex-1">
           <Text className="text-[18px] font-semibold text-cream">{person.name}</Text>
-          <Text className="mt-1 text-[13px] text-sage">{person.activityToday ? "сегодня" : "не сегодня"}</Text>
+          <Text className="mt-1 text-[14px] text-sage">{person.activityToday ? "сегодня" : "не сегодня"}</Text>
         </View>
         <StreakMark days={person.streak || 0} />
       </Pressable>
@@ -46,7 +46,7 @@ function FriendCard({ person, onNudge, onRemove, busy }) {
 function RequestCard({ person, onAccept, onDecline, busy }) {
   const router = useRouter();
   return (
-    <View className="mb-3 rounded-[12px] px-4 py-4" style={glassStyle({ borderRadius: 12 })}>
+    <View className="mb-3 rounded-[16px] px-4 py-4" style={glassStyle({ borderRadius: 16 })}>
       <Pressable
         onPress={async () => {
           await lightTap();
@@ -57,7 +57,7 @@ function RequestCard({ person, onAccept, onDecline, busy }) {
         <AvatarBadge user={person} size="sm" />
         <View className="ml-3 flex-1">
           <Text className="text-[18px] font-semibold text-cream">{person.name}</Text>
-          <Text className="mt-1 text-[13px] text-sage">хочет в друзья</Text>
+          <Text className="mt-1 text-[14px] text-sage">хочет в друзья</Text>
         </View>
         <StreakMark days={person.streak || 0} />
       </Pressable>
@@ -109,7 +109,7 @@ function InviteSheet({ userId, origin, onLater, onCopied, onClose }) {
       className="px-5 py-5"
       style={glassStyle({
         variant: "fill",
-        borderRadius: 12,
+        borderRadius: 16,
         backgroundColor: "rgba(26, 34, 25, 0.97)",
         borderColor: "rgba(237,231,214,0.16)",
       })}
@@ -121,7 +121,7 @@ function InviteSheet({ userId, origin, onLater, onCopied, onClose }) {
           accessibilityLabel="Закрыть"
           onPress={onClose}
           hitSlop={8}
-          className="h-9 w-9 items-center justify-center rounded-[8px]"
+          className="h-9 w-9 items-center justify-center rounded-[11px]"
           style={{ backgroundColor: "rgba(237,231,214,0.07)", borderWidth: 1, borderColor: "rgba(237,231,214,0.12)" }}
         >
           <X size={18} color="rgba(237,231,214,0.7)" strokeWidth={2} />
@@ -131,10 +131,10 @@ function InviteSheet({ userId, origin, onLater, onCopied, onClose }) {
         Скинь ссылку. Он откроет и отправит заявку — ты примешь её здесь.
       </Text>
       <View
-        className="mt-3 rounded-[8px] px-3 py-2.5"
+        className="mt-3 rounded-[11px] px-3 py-2.5"
         style={{ backgroundColor: "rgba(237,231,214,0.06)", borderWidth: 1, borderColor: "rgba(237,231,214,0.1)" }}
       >
-        <Text selectable numberOfLines={1} ellipsizeMode="middle" className="text-[12px] leading-5 text-sage">
+        <Text selectable numberOfLines={1} ellipsizeMode="middle" className="text-[13px] leading-5 text-sage">
           {link}
         </Text>
       </View>
@@ -147,7 +147,7 @@ function InviteSheet({ userId, origin, onLater, onCopied, onClose }) {
       <View className="mt-2">
         <GhostButton glass label="Больше не показывать" onPress={onLater} />
       </View>
-      {hint && hint !== "Ссылка скопирована" ? <Text className="mt-3 text-[13px] text-sage">{hint}</Text> : null}
+      {hint && hint !== "Ссылка скопирована" ? <Text className="mt-3 text-[14px] text-sage">{hint}</Text> : null}
     </View>
   );
 }
@@ -288,7 +288,7 @@ export default function FriendsScreen() {
 
   const hitAction = (person) => {
     if (known.has(person.id)) {
-      return <Text className="text-[13px] text-sage/90">В друзьях</Text>;
+      return <Text className="text-[14px] text-sage">В друзьях</Text>;
     }
     if (incomingIds.has(person.id)) {
       return (
@@ -300,7 +300,7 @@ export default function FriendsScreen() {
       );
     }
     if (waiting.has(person.id)) {
-      return <Text className="text-[13px] text-sage/90">Заявка ушла</Text>;
+      return <Text className="text-[14px] text-sage">Заявка ушла</Text>;
     }
     return (
       <PillButton
@@ -333,10 +333,10 @@ export default function FriendsScreen() {
           <PillButton wide label="Ссылка-приглашение" onPress={copyLink} tone="glassOn" />
         </View>
         {query.trim().length >= 2 && !searching && !hits.length ? (
-          <Text className="mb-4 text-[13px] leading-5 text-sage/90">Никого с таким именем. Ссылка ниже — если человека ещё нет в приложении.</Text>
+          <Text className="mb-4 text-[14px] leading-5 text-sage">Никого с таким именем. Ссылка ниже — если человека ещё нет в приложении.</Text>
         ) : null}
         {hits.length ? (
-          <View className="mb-6 rounded-[12px] px-4 py-2" style={glassStyle({ borderRadius: 12 })}>
+          <View className="mb-6 rounded-[16px] px-4 py-2" style={glassStyle({ borderRadius: 16 })}>
             {hits.map((person, index) => (
               <View key={person.id}>
                 <View className="flex-row items-center py-3">
@@ -364,7 +364,7 @@ export default function FriendsScreen() {
         ) : null}
         {incoming.length ? (
           <View className="mb-2">
-            <Text className="mb-3 text-[12px] font-medium tracking-[1.2px] text-sage">ЗАЯВКИ</Text>
+            <Text className="mb-3 text-[13px] font-medium tracking-[1.2px] text-sage">ЗАЯВКИ</Text>
             {incoming.map((person) => (
               <RequestCard
                 key={person.id}
@@ -392,14 +392,14 @@ export default function FriendsScreen() {
             />
           ))
         ) : (
-          <View className="mt-2 rounded-[12px] px-5 py-6" style={glassStyle({ variant: "fill", borderRadius: 12 })}>
+          <View className="mt-2 rounded-[16px] px-5 py-6" style={glassStyle({ variant: "fill", borderRadius: 16 })}>
             <Text className="text-[17px] font-semibold text-cream">Пока никого</Text>
             <Text className="mt-2 text-[14px] leading-5 text-sage">
               Найди по имени или скинь ссылку. Друг появится в списке, когда примет заявку.
             </Text>
           </View>
         )}
-        {hint ? <Text className="mt-3 text-[13px] text-sage">{hint}</Text> : null}
+        {hint ? <Text className="mt-3 text-[14px] text-sage">{hint}</Text> : null}
       </ScrollView>
       {ready && sheet ? (
         <ScrollView

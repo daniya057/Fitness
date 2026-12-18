@@ -32,8 +32,8 @@ import { ValueSlider } from "../onboarding/ValueSlider";
 
 function FactCell({ label, value }) {
   return (
-    <View className="min-h-[60px] flex-1 justify-center rounded-[8px] px-3 py-3" style={glassStyle({ borderRadius: 8 })}>
-      <Text className="text-[11px] text-sage/90">{label}</Text>
+    <View className="min-h-[60px] flex-1 justify-center rounded-[11px] px-3 py-3" style={glassStyle({ borderRadius: 11 })}>
+      <Text className="text-[12px] text-sage">{label}</Text>
       <Text className="mt-1 text-[16px] font-semibold text-cream" numberOfLines={2}>
         {value}
       </Text>
@@ -65,27 +65,27 @@ function WeightCard({ weight }) {
   const pct = Math.round(fill * 100);
 
   return (
-    <View className="rounded-[8px] px-4 py-3" style={glassStyle({ borderRadius: 8 })}>
-      <Text className="text-[11px] text-sage/90">Вес</Text>
+    <View className="rounded-[11px] px-4 py-3" style={glassStyle({ borderRadius: 11 })}>
+      <Text className="text-[12px] text-sage">Вес</Text>
       <View className="mt-2 flex-row items-center" style={{ gap: 8 }}>
-        <View className="flex-1 rounded-[8px] px-3 py-2" style={{ backgroundColor: "rgba(237,231,214,0.08)" }}>
+        <View className="flex-1 rounded-[11px] px-3 py-2" style={{ backgroundColor: "rgba(237,231,214,0.08)" }}>
           <Text className="text-[18px] font-semibold text-cream">{current.toFixed(1)} кг</Text>
-          <Text className="mt-0.5 text-[11px] text-sage/90">текущий</Text>
+          <Text className="mt-0.5 text-[12px] text-sage">текущий</Text>
         </View>
-        <Text className="text-[16px] text-sage/70">→</Text>
-        <View className="flex-1 rounded-[8px] px-3 py-2" style={{ backgroundColor: "rgba(237,231,214,0.08)" }}>
+        <Text className="text-[16px] text-sage">→</Text>
+        <View className="flex-1 rounded-[11px] px-3 py-2" style={{ backgroundColor: "rgba(237,231,214,0.08)" }}>
           <Text className="text-[18px] font-semibold text-cream">{goal.toFixed(1)} кг</Text>
-          <Text className="mt-0.5 text-[11px] text-sage/90">цель</Text>
+          <Text className="mt-0.5 text-[12px] text-sage">цель</Text>
         </View>
       </View>
       <View className="mt-3 flex-row items-center" style={{ gap: 8 }}>
-        <View className="h-1.5 flex-1 overflow-hidden rounded-[8px]" style={{ backgroundColor: "rgba(237,231,214,0.14)" }}>
+        <View className="h-1.5 flex-1 overflow-hidden rounded-[11px]" style={{ backgroundColor: "rgba(237,231,214,0.14)" }}>
           <View
-            className="h-full rounded-[8px]"
+            className="h-full rounded-[11px]"
             style={{ width: `${pct}%`, backgroundColor: getPalette().bar }}
           />
         </View>
-        <Text className="text-[11px] text-sage/90">{current === goal ? "на цели" : `${pct}%`}</Text>
+        <Text className="text-[12px] text-sage">{current === goal ? "на цели" : `${pct}%`}</Text>
       </View>
     </View>
   );
@@ -205,8 +205,8 @@ export default function ProfileScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader glass title="Профиль" />
-        <View className="rounded-[12px] px-6 py-7" style={glassStyle({ borderRadius: 12 })}>
-          <Text className="text-[12px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
+        <View className="rounded-[16px] px-6 py-7" style={glassStyle({ borderRadius: 16 })}>
+          <Text className="text-[13px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
             Аккаунт
           </Text>
           <View className="mt-4 flex-row items-center">
@@ -214,9 +214,13 @@ export default function ProfileScreen() {
             <View className="ml-4 flex-1">
               <Text className="text-[28px] font-semibold text-cream">{name}</Text>
               {status ? <Text className="mt-1 text-[14px] text-sage">{status}</Text> : null}
-              <Text className="mt-2 text-[13px] text-sage/90">{user?.email}</Text>
             </View>
           </View>
+          {user?.email ? (
+            <Text className="mt-4 text-[13px] leading-5 text-sage" selectable>
+              {user.email}
+            </Text>
+          ) : null}
           <View className="mt-4 flex-row items-center" style={{ gap: 8 }}>
             {editing ? (
               <TextLink label="Отмена" onPress={cancelEdit} />
@@ -278,8 +282,8 @@ export default function ProfileScreen() {
                       await lightTap();
                       setForm((prev) => ({ ...prev, sex: item.id }));
                     }}
-                    className="h-14 flex-1 items-center justify-center rounded-[8px]"
-                    style={choiceSurface(on, { radius: 8 })}
+                    className="h-14 flex-1 items-center justify-center rounded-[11px]"
+                    style={choiceSurface(on, { radius: 11 })}
                   >
                     <Text className="text-[18px] font-semibold" style={choiceTitleStyle(on)}>
                       {item.title}
@@ -300,14 +304,14 @@ export default function ProfileScreen() {
                   <Pressable
                     key={item.id}
                     onPress={() => toggleGoal(item.id)}
-                    className="mb-3 w-[48%] rounded-[10px] px-4 py-4"
-                    style={choiceSurface(on, { radius: 22 })}
+                    className="mb-3 w-[48%] rounded-[14px] px-4 py-4"
+                    style={choiceSurface(on, { radius: 14 })}
                   >
                     <Text className="text-[16px] font-semibold" style={choiceTitleStyle(on)}>
                       {item.title}
                     </Text>
                     {item.hint ? (
-                      <Text className="mt-1 text-[12px]" style={choiceHintStyle(on)}>
+                      <Text className="mt-1 text-[13px]" style={choiceHintStyle(on)}>
                         {item.hint}
                       </Text>
                     ) : null}
