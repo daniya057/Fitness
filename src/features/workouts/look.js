@@ -1,18 +1,18 @@
 import { Dumbbell, Flame, Heart, Sparkles, Timer, Trophy, User, Utensils, Weight, Zap } from "lucide-react-native";
 
-const MINT = "#8FDCB8";
-const INK = "#10201A";
+const MINT = "#D89B5C";
+const INK = "#1A1710";
 
 function look(Icon) {
   return {
-    card: "rgba(125,255,179,0.16)",
+    card: "rgba(216,155,92,0.16)",
     ink: INK,
-    mute: "rgba(255,255,255,0.55)",
+    mute: "rgba(237,231,214,0.55)",
     accent: MINT,
     onAccent: INK,
     chipOn: MINT,
-    chipOff: "rgba(255,255,255,0.1)",
-    player: "rgba(125,255,179,0.12)",
+    chipOff: "rgba(237,231,214,0.1)",
+    player: "rgba(216,155,92,0.12)",
     Icon,
   };
 }

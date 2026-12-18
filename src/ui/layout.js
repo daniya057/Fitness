@@ -1,7 +1,7 @@
 import { Platform, View } from "react-native";
 import { getPalette } from "./theme";
 
-export const ACCENT_INK = "#10201A";
+export const ACCENT_INK = "#1A1710";
 
 export function FadeEdge({ side = "right", color } = {}) {
   const tone = color || getPalette().bg;

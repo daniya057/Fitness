@@ -97,8 +97,8 @@ export default function PersonScreen() {
           }}
         />
         {person ? <PublicProfile person={person} mine={mine} /> : null}
-        {!person && !error ? <Text className="mt-6 text-[15px] text-white/45">Открываем…</Text> : null}
-        {error ? <Text className="mt-4 text-[14px] text-white/55">{error}</Text> : null}
+        {!person && !error ? <Text className="mt-6 text-[15px] text-sage/90">Открываем…</Text> : null}
+        {error ? <Text className="mt-4 text-[14px] text-sage">{error}</Text> : null}
         {person && !mine ? (
           <View className="mt-6 flex-row" style={{ gap: 10 }}>
             {added ? (

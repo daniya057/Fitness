@@ -1,7 +1,7 @@
 import { ScrollViewStyleReset } from "expo-router/html";
 
 const CSS = `
-html, body, #root { height: 100%; background: #101C18; }
+html, body, #root { height: 100%; background: #121711; }
 body {
   margin: 0;
   overscroll-behavior: none;
@@ -26,7 +26,7 @@ export default function Root({ children }) {
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
-        <meta name="theme-color" content="#101C18" />
+        <meta name="theme-color" content="#121711" />
         <meta name="color-scheme" content="dark" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

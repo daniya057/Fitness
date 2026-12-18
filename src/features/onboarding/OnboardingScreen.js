@@ -222,9 +222,9 @@ export default function OnboardingScreen({ extra = false }) {
         <SectionLabel glass>
           Шаг {index + 1} из {total}
         </SectionLabel>
-        <View className="mb-2 h-[6px] overflow-hidden rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.12)" }}>
+        <View className="mb-2 h-[6px] overflow-hidden rounded-[8px]" style={{ backgroundColor: "rgba(237,231,214,0.12)" }}>
           <View
-            className="h-full rounded-full"
+            className="h-full rounded-[8px]"
             style={{ width: `${Math.round(((index + 1) / total) * 100)}%`, backgroundColor: getPalette().bar }}
           />
         </View>
@@ -250,8 +250,8 @@ export default function OnboardingScreen({ extra = false }) {
                         setSex(item.id);
                         setError("");
                       }}
-                      className="h-14 flex-1 items-center justify-center rounded-full"
-                      style={choiceSurface(on, { radius: 999 })}
+                      className="h-14 flex-1 items-center justify-center rounded-[8px]"
+                      style={choiceSurface(on, { radius: 8 })}
                     >
                       <Text className="text-[18px] font-semibold" style={choiceTitleStyle(on)}>
                         {item.title}
@@ -274,7 +274,7 @@ export default function OnboardingScreen({ extra = false }) {
                     <Pressable
                       key={item.id}
                       onPress={() => toggleGoal(item.id)}
-                      className="mb-3 w-[48%] rounded-[22px] px-4 py-4"
+                      className="mb-3 w-[48%] rounded-[10px] px-4 py-4"
                       style={choiceSurface(on, { radius: 22 })}
                     >
                       <Text className="text-[16px] font-semibold" style={choiceTitleStyle(on)}>

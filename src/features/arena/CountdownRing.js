@@ -8,8 +8,8 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 export function CountdownRing({
   progress,
   size = 148,
-  track = "#E8F5E9",
-  stroke = "#2E7D32",
+  track = "rgba(237,231,214,0.12)",
+  stroke = "#D89B5C",
   smooth = false,
   running = false,
   stepKey = 0,

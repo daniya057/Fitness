@@ -1,12 +1,12 @@
-import { Platform, Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Slot, usePathname, useRouter } from "expo-router";
 import { Dumbbell, Home, User, Users, Utensils } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useEffect, useState } from "react";
-import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useEffect } from "react";
+import Animated from "react-native-reanimated";
 import { lightTap } from "../../src/lib/haptics";
-import { AmbientWash, glassStyle, movePill, screenEnter } from "../../src/ui/Glass";
+import { AmbientWash, screenEnter } from "../../src/ui/Glass";
 import { getPalette } from "../../src/ui/theme";
 import { lockPortrait, unlockPortrait } from "../../src/ui/orientationLock";
 import { ShieldNotice } from "../../src/features/streaks/ShieldNotice";
@@ -19,14 +19,14 @@ const TABS = [
   { href: "/profile", label: "Профиль", Icon: User, match: (path) => path.startsWith("/profile") },
 ];
 
+const BAR_BG = "#111710";
+const INK = "#EDE7D6";
+
 export default function TabsLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [barWidth, setBarWidth] = useState(0);
-  const pillX = useSharedValue(0);
-  const foundIndex = TABS.findIndex((tab) => tab.match(pathname));
-  const activeIndex = foundIndex;
+  const palette = getPalette();
 
   useEffect(() => {
     lockPortrait()?.catch?.(() => {});
@@ -35,22 +35,8 @@ export default function TabsLayout() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!barWidth || activeIndex < 0) {
-      return;
-    }
-    const inner = Math.max(0, barWidth - 8);
-    const tabWidth = inner / TABS.length;
-    movePill(pillX, 4 + activeIndex * tabWidth);
-  }, [activeIndex, barWidth, pillX]);
-
-  const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillX.value }],
-  }));
-  const tabWidth = barWidth ? Math.max(0, barWidth - 8) / TABS.length : 0;
-
   return (
-    <View className="flex-1" style={{ backgroundColor: getPalette().bg, overflow: "hidden" }}>
+    <View className="flex-1" style={{ backgroundColor: palette.bg, overflow: "hidden" }}>
       <StatusBar style="light" />
       <AmbientWash />
       <View className="flex-1" style={{ minHeight: 0 }}>
@@ -58,65 +44,64 @@ export default function TabsLayout() {
           <Slot />
         </Animated.View>
       </View>
-      <View className="px-3 pt-1" style={{ flexShrink: 0, zIndex: 1, paddingBottom: Math.max(insets.bottom, 10) }}>
-          <View
-            className="flex-row rounded-[28px] px-1 py-1.5"
-            style={glassStyle({ borderRadius: 28, backgroundColor: "rgba(16, 28, 24, 0.5)" })}
-            onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
-          >
-            {tabWidth && activeIndex >= 0 ? (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  glassStyle({
-                    variant: "fill",
+      <View
+        className="flex-row items-stretch"
+        style={{
+          flexShrink: 0,
+          zIndex: 1,
+          backgroundColor: BAR_BG,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: "rgba(237,231,214,0.13)",
+          paddingHorizontal: 4,
+          paddingBottom: Math.max(insets.bottom, 8),
+          height: 62 + Math.max(insets.bottom, 8),
+        }}
+      >
+        {TABS.map((tab) => {
+          const active = tab.match(pathname);
+          return (
+            <Pressable
+              key={tab.href}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={tab.label}
+              className="relative flex-1 items-center justify-center"
+              style={{ minHeight: 52 }}
+              onPress={() => {
+                lightTap();
+                router.replace(tab.href);
+              }}
+            >
+              {active ? (
+                <View
+                  pointerEvents="none"
+                  style={{
                     position: "absolute",
-                    top: 6,
-                    left: 0,
-                    width: tabWidth,
-                    bottom: 6,
-                    borderRadius: 22,
-                    backgroundColor: getPalette().pill,
-                  }),
-                  pillStyle,
-                ]}
-              />
-            ) : null}
-            {TABS.map((tab) => {
-              const active = tab.match(pathname);
-              const color = active ? getPalette().accent : getPalette().mute;
-              return (
-                <Pressable
-                  key={tab.href}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={tab.label}
-                  className="flex-1 items-center justify-center rounded-[22px] py-2.5"
-                  style={{ minHeight: 52, ...(Platform.OS === "web" ? { cursor: "pointer" } : null) }}
-                  onPress={() => {
-                    lightTap();
-                    router.replace(tab.href);
+                    top: -1,
+                    left: 10,
+                    right: 10,
+                    height: 2,
+                    backgroundColor: palette.accent,
                   }}
-                >
-                  <tab.Icon
-                    size={22}
-                    color={color}
-                    strokeWidth={active ? 2.2 : 1.7}
-                    fill={active && tab.href === "/" ? color : "none"}
-                  />
-                  {/* Подпись есть всегда, чтобы высота бара не прыгала между экранами. */}
-                  <Text
-                    className="mt-1 text-[10px] font-semibold leading-[13px]"
-                    numberOfLines={1}
-                    style={{ color, opacity: active ? 1 : 0 }}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+                />
+              ) : null}
+              <tab.Icon
+                size={21}
+                color={active ? palette.accent : "rgba(154,163,142,0.62)"}
+                strokeWidth={active ? 2 : 1.8}
+              />
+              {/* Подпись есть всегда, чтобы высота бара не прыгала между экранами. */}
+              <Text
+                className="mt-1 text-[10px] font-bold leading-[12px]"
+                numberOfLines={1}
+                style={{ color: active ? INK : "rgba(154,163,142,0.62)", opacity: active ? 1 : 0 }}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
       <ShieldNotice />
     </View>
   );

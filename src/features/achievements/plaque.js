@@ -7,8 +7,8 @@ import { Medal } from "./Medal";
 
 function AchievementTile({ item, open, glass, plain, onPress }) {
   const Icon = iconOf(item.id);
-  const ink = glass ? "text-white" : "text-ink";
-  const mute = glass ? "text-white/55" : "text-mute";
+  const ink = glass ? "text-cream" : "text-ink";
+  const mute = glass ? "text-sage" : "text-mute";
 
   return (
     <Pressable
@@ -19,8 +19,8 @@ function AchievementTile({ item, open, glass, plain, onPress }) {
           ? { width: 120 }
           : {
               width: 120,
-              borderRadius: 16,
-              backgroundColor: open ? "rgba(125,255,179,0.14)" : "rgba(255,255,255,0.06)",
+              borderRadius: 8,
+              backgroundColor: open ? "rgba(216,155,92,0.14)" : "rgba(237,231,214,0.06)",
             }
       }
     >
@@ -51,11 +51,11 @@ export function AchievementPlaque({ user, onPress, tone = "mint", framed = true,
 
   return (
     <View
-      className={`${framed ? "mt-8 rounded-[24px] py-4" : "mt-3 py-1"} ${glass || !framed ? "" : "bg-mint"}`}
-      style={framed && glass ? glassStyle({ borderRadius: 24 }) : undefined}
+      className={`${framed ? "mt-8 rounded-[12px] py-4" : "mt-3 py-1"} ${glass || !framed ? "" : "bg-mint"}`}
+      style={framed && glass ? glassStyle({ borderRadius: 12 }) : undefined}
     >
       <Pressable onPress={onPress} className={`mb-2 flex-row items-end justify-between ${framed ? "px-4" : ""}`}>
-        <Text className={`font-semibold ${glass ? "text-[15px] text-white" : "text-[15px] text-ink"}`}>
+        <Text className={`font-semibold ${glass ? "text-[15px] text-cream" : "text-[15px] text-ink"}`}>
           {nearby ? "Ближайшая цель" : "Достижения"}
         </Text>
         <Text className="text-[13px] font-semibold tabular-nums" style={{ color: glass ? getPalette().accent : "#2E7D32" }}>
@@ -82,7 +82,7 @@ export function AchievementPlaque({ user, onPress, tone = "mint", framed = true,
         </ScrollView>
         {more ? (
           <View pointerEvents="none" className="absolute bottom-0 right-0 top-0 w-7 items-center justify-center">
-            <ChevronRight size={18} color={glass ? "rgba(255,255,255,0.55)" : "#666666"} strokeWidth={2} />
+            <ChevronRight size={18} color={glass ? "rgba(237,231,214,0.55)" : "#666666"} strokeWidth={2} />
           </View>
         ) : null}
       </View>

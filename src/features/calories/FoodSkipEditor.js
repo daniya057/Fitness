@@ -60,14 +60,14 @@ export function FoodSkipEditor({ values, onChange }) {
           {chips.map((label) => (
             <View
               key={label}
-              className="flex-row items-center rounded-full px-3"
-              style={{ ...glassStyle({ variant: "fill", borderRadius: 999, backgroundColor: "rgba(125,255,179,0.16)" }), minHeight: 40 }}
+              className="flex-row items-center rounded-[8px] px-3"
+              style={{ ...glassStyle({ variant: "fill", borderRadius: 8, backgroundColor: "rgba(216,155,92,0.16)" }), minHeight: 40 }}
             >
-              <Text className="mr-1 max-w-[200px] text-[14px] font-semibold text-white" numberOfLines={1}>
+              <Text className="mr-1 max-w-[200px] text-[14px] font-semibold text-cream" numberOfLines={1}>
                 {label}
               </Text>
               <SoftPress sheen={false} onPress={() => remove(label)} className="h-8 w-8 items-center justify-center">
-                <X size={16} color="#F4FFF8" strokeWidth={2.4} />
+                <X size={16} color="#EDE7D6" strokeWidth={2.4} />
               </SoftPress>
             </View>
           ))}
@@ -83,21 +83,21 @@ export function FoodSkipEditor({ values, onChange }) {
           editable={!full}
           onSubmitEditing={submitDraft}
           returnKeyType="done"
-          className="mr-2 flex-1 rounded-2xl px-4 text-[16px] text-white"
-          style={[glassStyle({ variant: "fill", borderRadius: 16 }), { minHeight: 48 }]}
+          className="mr-2 flex-1 rounded-[10px] px-4 text-[16px] text-cream"
+          style={[glassStyle({ variant: "fill", borderRadius: 8 }), { minHeight: 48 }]}
         />
         <SoftPress
           onPress={submitDraft}
           disabled={full || !draft.trim()}
-          className="items-center justify-center rounded-2xl"
+          className="items-center justify-center rounded-[10px]"
           style={{
             width: 48,
             height: 48,
-            borderRadius: 16,
-            backgroundColor: full || !draft.trim() ? "rgba(255,255,255,0.1)" : getPalette().accent,
+            borderRadius: 8,
+            backgroundColor: full || !draft.trim() ? "rgba(237,231,214,0.1)" : getPalette().accent,
           }}
         >
-          <Plus size={22} color={full || !draft.trim() ? "#F4FFF8" : "#07140F"} strokeWidth={2.4} />
+          <Plus size={22} color={full || !draft.trim() ? "#EDE7D6" : "#1A1710"} strokeWidth={2.4} />
         </SoftPress>
       </View>
 
@@ -108,19 +108,19 @@ export function FoodSkipEditor({ values, onChange }) {
               key={food.id}
               sheen={false}
               onPress={() => add(food.name)}
-              className="mt-1 rounded-[16px] px-3 py-3"
-              style={glassStyle({ variant: "fill", borderRadius: 16 })}
+              className="mt-1 rounded-[8px] px-3 py-3"
+              style={glassStyle({ variant: "fill", borderRadius: 8 })}
             >
-              <Text className="text-[15px] font-semibold text-white" numberOfLines={1}>
+              <Text className="text-[15px] font-semibold text-cream" numberOfLines={1}>
                 {food.name}
               </Text>
-              <Text className="mt-0.5 text-[12px] text-white/45">{food.kind === "dish" ? "блюдо" : "продукт"}</Text>
+              <Text className="mt-0.5 text-[12px] text-sage/90">{food.kind === "dish" ? "блюдо" : "продукт"}</Text>
             </SoftPress>
           ))}
         </View>
       ) : null}
 
-      <Text className="mt-3 text-[13px] leading-5 text-white/55">
+      <Text className="mt-3 text-[13px] leading-5 text-sage">
         Продукт или блюдо. Плюс добавляет, крестик снимает.
       </Text>
     </View>

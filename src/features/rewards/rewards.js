@@ -25,24 +25,24 @@ function AchievementCard({ item, user, open }) {
 
   return (
     <View
-      className="rounded-[28px] px-3 py-4"
+      className="rounded-[12px] px-3 py-4"
       style={{
         flex: 1,
         height: 206,
         overflow: "hidden",
         ...glassStyle({
-          borderRadius: 28,
-          backgroundColor: open ? "rgba(125,255,179,0.1)" : hidden ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.06)",
-          borderColor: open ? "rgba(155,255,200,0.4)" : undefined,
+          borderRadius: 12,
+          backgroundColor: open ? "rgba(216,155,92,0.1)" : hidden ? "rgba(237,231,214,0.04)" : "rgba(237,231,214,0.06)",
+          borderColor: open ? "rgba(216,155,92,0.4)" : undefined,
         }),
       }}
     >
       <View className="flex-1 items-center">
         <Medal Icon={Icon} open={open} hidden={hidden} progress={fill} size={58} />
-        <Text className="mt-3 h-10 text-center text-[15px] font-semibold leading-5 text-white" numberOfLines={2}>
+        <Text className="mt-3 h-10 text-center text-[15px] font-semibold leading-5 text-cream" numberOfLines={2}>
           {hidden ? "?" : item.title}
         </Text>
-        <Text className="mt-1 h-8 text-center text-[12px] leading-4 text-white/50" numberOfLines={2}>
+        <Text className="mt-1 h-8 text-center text-[12px] leading-4 text-sage" numberOfLines={2}>
           {hidden ? "Скрытое достижение" : conditionOf(item)}
         </Text>
       </View>
@@ -53,7 +53,7 @@ function AchievementCard({ item, user, open }) {
           ✓ Получено
         </Text>
       ) : (
-        <Text className="h-7 text-center text-[12px] font-semibold leading-7 tabular-nums text-white/55">
+        <Text className="h-7 text-center text-[12px] font-semibold leading-7 tabular-nums text-sage">
           {current} / {need}
         </Text>
       )}

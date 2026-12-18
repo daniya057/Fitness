@@ -56,10 +56,10 @@ export function BodyTuneCard() {
   };
 
   return (
-    <View className="mb-5 rounded-[24px] px-5 py-5" style={glassStyle({ borderRadius: 24 })}>
-      <Text className="text-[11px] font-medium tracking-[1px] text-white/55">НОРМА</Text>
-      <Text className="mt-1 text-[18px] font-semibold text-white">Ориентир калорий</Text>
-      <Text className="mt-1 text-[13px] leading-5 text-white/55">
+    <View className="mb-5 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
+      <Text className="text-[11px] font-medium tracking-[1px] text-sage">НОРМА</Text>
+      <Text className="mt-1 text-[18px] font-semibold text-cream">Ориентир калорий</Text>
+      <Text className="mt-1 text-[13px] leading-5 text-sage">
         Пол, рост и дата рождения — чтобы норма была про тебя, не средняя две тысячи.
       </Text>
       {open ? (
@@ -80,8 +80,8 @@ export function BodyTuneCard() {
                     setSex(item.id);
                     setError("");
                   }}
-                  className="h-14 flex-1 items-center justify-center rounded-full"
-                  style={choiceSurface(on, { radius: 999 })}
+                  className="h-14 flex-1 items-center justify-center rounded-[8px]"
+                  style={choiceSurface(on, { radius: 8 })}
                 >
                   <Text className="text-[18px] font-semibold" style={choiceTitleStyle(on)}>
                     {item.title}

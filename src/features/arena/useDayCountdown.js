@@ -15,6 +15,14 @@ function formatHm(ms) {
   return `${hours}:${pad(minutes)}`;
 }
 
+function formatClock(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+}
+
 export function useDayCountdown() {
   const { user } = useAuth();
   const zone = zoneOf(user);
@@ -29,6 +37,7 @@ export function useDayCountdown() {
 
   return {
     label: formatHm(ms),
+    clock: formatClock(ms),
     progress: Math.min(1, ms / DAY_MS),
   };
 }

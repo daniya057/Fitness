@@ -11,7 +11,7 @@ import { moveHint, uniqueMoveTitles } from "./moves";
 
 function HelpIcon() {
   return (
-    <View className="h-8 w-8 items-center justify-center rounded-full" style={glassStyle({ variant: "fill", borderRadius: 999 })}>
+    <View className="h-8 w-8 items-center justify-center rounded-[8px]" style={glassStyle({ variant: "fill", borderRadius: 8 })}>
       <CircleHelp size={16} color={getPalette().accent} strokeWidth={1.8} />
     </View>
   );
@@ -27,11 +27,11 @@ export function MoveHintButton({ title, onPress }) {
         await lightTap();
         onPress(title);
       }}
-      className="mt-3 self-center rounded-full px-4"
-      style={[glassStyle({ variant: "fill", borderRadius: 999 }), { flexDirection: "row", alignItems: "center", minHeight: 44 }]}
+      className="mt-3 self-center rounded-[8px] px-4"
+      style={[glassStyle({ variant: "fill", borderRadius: 8 }), { flexDirection: "row", alignItems: "center", minHeight: 44 }]}
     >
       <CircleHelp size={16} color={getPalette().accent} strokeWidth={1.8} />
-      <Text className="ml-2 text-[13px] font-medium text-white">Справка</Text>
+      <Text className="ml-2 text-[13px] font-medium text-cream">Справка</Text>
     </Pressable>
   );
 }
@@ -46,7 +46,7 @@ export function MoveHintRow({ title, line, onPress }) {
       className="mt-1 flex-row items-center px-1"
       style={{ minHeight: 44 }}
     >
-      <Text className="mr-3 flex-1 text-[13px] leading-5 text-white" numberOfLines={1}>
+      <Text className="mr-3 flex-1 text-[13px] leading-5 text-cream" numberOfLines={1}>
         {line || title}
       </Text>
       <HelpIcon />
@@ -113,12 +113,12 @@ export function MoveHintModal({ title, onClose }) {
         contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 40 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ width: "100%", maxWidth: 360, borderRadius: 32, paddingHorizontal: 24, paddingVertical: 28, ...glassStyle({ borderRadius: 32 }) }}>
-          <Text className="text-center text-[20px] font-semibold text-white">{title}</Text>
+        <View style={{ width: "100%", maxWidth: 360, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 28, ...glassStyle({ borderRadius: 12 }) }}>
+          <Text className="text-center text-[20px] font-semibold text-cream">{title}</Text>
           <View className="mt-4">
             <MoveDiagram title={title} />
           </View>
-          <Text className="mt-3 text-center text-[15px] leading-6 text-white/70">{moveHint(title)}</Text>
+          <Text className="mt-3 text-center text-[15px] leading-6 text-cream/80">{moveHint(title)}</Text>
           <View className="mt-6 items-center">
             <PillButton label="Понятно" onPress={onClose} tone="glassOn" />
           </View>

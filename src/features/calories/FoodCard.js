@@ -8,7 +8,7 @@ import { lookOfFood, MACRO_TONE } from "./look";
 function MacroBadge({ kind, value }) {
   const tone = MACRO_TONE[kind];
   return (
-    <View className="rounded-full px-2 py-1" style={{ backgroundColor: tone.fill }}>
+    <View className="rounded-[8px] px-2 py-1" style={{ backgroundColor: tone.fill }}>
       <Text className="text-[11px] font-semibold" style={{ color: tone.ink }}>
         {tone.label} {value}
       </Text>
@@ -22,7 +22,7 @@ export function MacroBadges({ protein, fat, carbs, extra }) {
       <MacroBadge kind="protein" value={protein} />
       <MacroBadge kind="fat" value={fat} />
       <MacroBadge kind="carbs" value={carbs} />
-      {extra ? <Text className="text-[11px] text-white/45">{extra}</Text> : null}
+      {extra ? <Text className="text-[11px] text-sage/90">{extra}</Text> : null}
     </View>
   );
 }
@@ -33,16 +33,16 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
   const body = (
     <>
       <View
-        className="mr-3 h-12 w-12 items-center justify-center rounded-2xl"
+        className="mr-3 h-12 w-12 items-center justify-center rounded-[10px]"
         style={{ backgroundColor: look.tint }}
       >
         <Text className="text-[22px] leading-7">{look.emoji}</Text>
       </View>
       <View className="mr-2 flex-1">
-        <Text className="text-[15px] font-semibold leading-5 text-white" numberOfLines={2}>
+        <Text className="text-[15px] font-semibold leading-5 text-cream" numberOfLines={2}>
           {food.name || food.label}
         </Text>
-        <Text className="mt-0.5 text-[12px] text-white/55">
+        <Text className="mt-0.5 text-[12px] text-sage">
           {hint || `${Math.round(food.kcal)} ккал / 100 г`}
         </Text>
         <MacroBadges protein={food.protein} fat={food.fat} carbs={food.carbs} />
@@ -51,7 +51,7 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
   );
 
   return (
-    <View className="mb-2 flex-row items-center rounded-[22px] px-3 py-3" style={glassStyle({ variant: "fill", borderRadius: 22 })}>
+    <View className="mb-2 flex-row items-center rounded-[10px] px-3 py-3" style={glassStyle({ variant: "fill", borderRadius: 10 })}>
       {onPress ? (
         <SoftPress
           sheen={false}
@@ -67,18 +67,18 @@ export function FoodCard({ food, hint, action, onPress, onAction, disabled }) {
       <SoftPress
         onPress={onAction}
         disabled={disabled}
-        className="h-11 w-11 items-center justify-center rounded-full"
+        className="h-11 w-11 items-center justify-center rounded-[8px]"
         style={{
           width: 44,
           height: 44,
-          borderRadius: 999,
-          backgroundColor: add ? getPalette().accent : "rgba(255,255,255,0.1)",
+          borderRadius: 8,
+          backgroundColor: add ? getPalette().accent : "rgba(237,231,214,0.1)",
         }}
       >
         {add ? (
-          <Plus size={22} color="#07140F" strokeWidth={2.4} />
+          <Plus size={22} color="#1A1710" strokeWidth={2.4} />
         ) : (
-          <Minus size={20} color="#F4FFF8" strokeWidth={2.4} />
+          <Minus size={20} color="#EDE7D6" strokeWidth={2.4} />
         )}
       </SoftPress>
     </View>

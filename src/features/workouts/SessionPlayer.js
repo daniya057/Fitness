@@ -50,9 +50,9 @@ function GymLoadField({ title, user, patch }) {
 
   return (
     <View className="mt-4 w-full max-w-[220px] self-center">
-      <Text className="mb-2 text-center text-[12px] text-white/45">Вес, кг — запомнится</Text>
+      <Text className="mb-2 text-center text-[12px] text-sage/90">Вес, кг — запомнится</Text>
       <TextInput
-        className="rounded-2xl px-4 text-center text-[18px] font-semibold text-white"
+        className="rounded-[10px] px-4 text-center text-[18px] font-semibold text-cream"
         placeholder="0"
         placeholderTextColor="#8A8A8A"
         keyboardType="decimal-pad"
@@ -60,10 +60,10 @@ function GymLoadField({ title, user, patch }) {
         onChangeText={setText}
         onBlur={commit}
         onSubmitEditing={commit}
-        style={{ ...glassStyle({ variant: "fill", borderRadius: 16 }), minHeight: 48 }}
+        style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 48 }}
       />
       {past.length ? (
-        <Text className="mt-2 text-center text-[11px] leading-4 text-white/40">Было: {past.join(" → ")} кг</Text>
+        <Text className="mt-2 text-center text-[11px] leading-4 text-sage/80">Было: {past.join(" → ")} кг</Text>
       ) : null}
     </View>
   );
@@ -189,12 +189,12 @@ export function SessionPlayer() {
         <View className="flex-row items-center justify-between pt-2">
           <SoftPress
             onPress={close}
-            className="rounded-full px-5"
-            style={{ ...glassStyle({ variant: "fill", borderRadius: 999 }), minHeight: 44 }}
+            className="rounded-[8px] px-5"
+            style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 44 }}
           >
-            <Text className="text-[14px] font-semibold text-white">Назад</Text>
+            <Text className="text-[14px] font-semibold text-cream">Назад</Text>
           </SoftPress>
-          <Text className="text-[13px] text-white/55">
+          <Text className="text-[13px] text-sage">
             {prep > 0
               ? "Сейчас начнём"
               : step.rounds > 1
@@ -209,10 +209,10 @@ export function SessionPlayer() {
         ) : null}
 
         <View
-          className="mt-8 flex-1 items-center justify-center rounded-[32px] px-6 py-10"
+          className="mt-8 flex-1 items-center justify-center rounded-[12px] px-6 py-10"
           style={glassStyle({
-            borderRadius: 32,
-            backgroundColor: rest ? "rgba(255,255,255,0.05)" : "rgba(125,255,179,0.08)",
+            borderRadius: 12,
+            backgroundColor: rest ? "rgba(237,231,214,0.05)" : "rgba(216,155,92,0.08)",
           })}
         >
           {prep > 0 ? (
@@ -227,8 +227,8 @@ export function SessionPlayer() {
           <Text
             className={
               prep > 0
-                ? "mt-3 text-center text-[18px] font-medium leading-6 text-white"
-                : "mt-3 text-center text-[28px] font-semibold leading-8 text-white"
+                ? "mt-3 text-center text-[18px] font-medium leading-6 text-cream"
+                : "mt-3 text-center text-[28px] font-semibold leading-8 text-cream"
             }
           >
             {prep > 0 ? session.title : step.title}
@@ -239,12 +239,12 @@ export function SessionPlayer() {
             </Text>
           ) : null}
           {prep > 0 && isSetSession(session) ? (
-            <Text className="mt-3 text-center text-[14px] leading-5 text-white/55">
+            <Text className="mt-3 text-center text-[14px] leading-5 text-sage">
               Подходы и повторы, не круги. Вес — тот, с которым последние два чуть тяжёлые.
             </Text>
           ) : null}
           {prep > 0 ? (
-            <Text className="mt-3 text-center text-[13px] leading-5 text-white/45">
+            <Text className="mt-3 text-center text-[13px] leading-5 text-sage/90">
               {setsMode
                 ? `Засчитаем от ${minSets(session)} рабочих подходов. Разминку и дорожку в конце можно пропустить.`
                 : "Засчитаем, если сделаешь хотя бы половину упражнений по времени. Паузы не считаются."}
@@ -255,10 +255,10 @@ export function SessionPlayer() {
           ) : null}
           {tapSet && !prep ? (
             <View className="mt-8 items-center">
-              <Text className="text-center text-[18px] font-medium leading-6 text-white/70">
+              <Text className="text-center text-[18px] font-medium leading-6 text-cream/80">
                 {step.rounds > 1 ? `${reps} × подход ${step.round} из ${step.rounds}` : reps || "Сделай подход"}
               </Text>
-              <Text className="mt-2 text-center text-[13px] leading-5 text-white/45">Считай сам. Кольцо только на отдыхе.</Text>
+              <Text className="mt-2 text-center text-[13px] leading-5 text-sage/90">Считай сам. Кольцо только на отдыхе.</Text>
             </View>
           ) : (
             <View className="relative mt-8 items-center justify-center" style={{ width: 220, height: 220 }}>
@@ -274,18 +274,18 @@ export function SessionPlayer() {
                 stroke={rest && !prep ? getPalette().faint : look.accent}
               />
               <View className="absolute inset-0 items-center justify-center">
-                <Text className="text-[64px] font-semibold leading-[68px] tabular-nums text-white">
+                <Text className="text-[64px] font-semibold leading-[68px] tabular-nums text-cream">
                   {clock(prep > 0 ? prep : remaining)}
                 </Text>
               </View>
             </View>
           )}
           {prep > 0 ? (
-            <Text className="mt-6 text-center text-[14px] text-white/55">дальше: {step.title}</Text>
+            <Text className="mt-6 text-center text-[14px] text-sage">дальше: {step.title}</Text>
           ) : next ? (
-            <Text className="mt-6 text-center text-[14px] text-white/55">дальше: {next.title}</Text>
+            <Text className="mt-6 text-center text-[14px] text-sage">дальше: {next.title}</Text>
           ) : (
-            <Text className="mt-6 text-center text-[14px] text-white/55">последний блок</Text>
+            <Text className="mt-6 text-center text-[14px] text-sage">последний блок</Text>
           )}
         </View>
         {!prep && !rest && !finished && isSetSession(session) && !isHoldMove(step.title) && !step.warmup && !step.finisher ? (
@@ -298,7 +298,7 @@ export function SessionPlayer() {
           </View>
         ) : finished ? (
           <View className="mt-6">
-            <Text className="mb-4 text-center text-[18px] font-semibold text-white">
+            <Text className="mb-4 text-center text-[18px] font-semibold text-cream">
               {counted ? "Готово" : "Мало работы — не засчитано"}
             </Text>
             {counted && isSetSession(session) && !bumped ? (
@@ -308,19 +308,19 @@ export function SessionPlayer() {
                     setBumped(true);
                     patch({ gymLoadBump: sessionLoadTitles(session) }).catch(() => {});
                   }}
-                  className="items-center rounded-full"
-                  style={{ ...glassStyle({ variant: "fill", borderRadius: 999 }), minHeight: 48 }}
+                  className="items-center rounded-[8px]"
+                  style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 48 }}
                 >
-                  <Text className="text-[15px] font-semibold text-white">В следующий раз +2,5 кг</Text>
+                  <Text className="text-[15px] font-semibold text-cream">В следующий раз +2,5 кг</Text>
                 </SoftPress>
               </View>
             ) : null}
             {counted && bumped ? (
-              <Text className="mb-4 text-center text-[13px] text-white/55">Веса подняли. В следующий раз подставим новые.</Text>
+              <Text className="mb-4 text-center text-[13px] text-sage">Веса подняли. В следующий раз подставим новые.</Text>
             ) : null}
             {counted && user?.quizDone && !feelDone ? (
               <View className="mb-4">
-                <Text className="mb-2 text-center text-[13px] text-white/55">Как зашло?</Text>
+                <Text className="mb-2 text-center text-[13px] text-sage">Как зашло?</Text>
                 <ChoiceRow
                   options={FEEL_OPTIONS}
                   value={feel}
@@ -331,7 +331,7 @@ export function SessionPlayer() {
                 />
               </View>
             ) : null}
-            <SoftPress onPress={close} className="w-full items-center rounded-full" style={ctaFill(look.accent)}>
+            <SoftPress onPress={close} className="w-full items-center rounded-[8px]" style={ctaFill(look.accent)}>
               <Text className="text-[15px] font-semibold" style={{ color: ACCENT_INK }}>
                 К списку
               </Text>
@@ -341,24 +341,24 @@ export function SessionPlayer() {
           <View className="mt-6 flex-row gap-3">
             {tapSet ? (
               <>
-                <SoftPress onPress={completeWork} className="flex-1 items-center rounded-full" style={ctaFill(look.accent)}>
+                <SoftPress onPress={completeWork} className="flex-1 items-center rounded-[8px]" style={ctaFill(look.accent)}>
                   <Text className="text-[15px] font-semibold" style={{ color: ACCENT_INK }}>
                     Сделал
                   </Text>
                 </SoftPress>
                 <SoftPress
                   onPress={skip}
-                  className="items-center rounded-full px-6"
-                  style={{ ...glassStyle({ variant: "fill", borderRadius: 999 }), minHeight: 52 }}
+                  className="items-center rounded-[8px] px-6"
+                  style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 52 }}
                 >
-                  <Text className="text-[15px] font-semibold text-white">Пропустил</Text>
+                  <Text className="text-[15px] font-semibold text-cream">Пропустил</Text>
                 </SoftPress>
               </>
             ) : (
               <>
                 <SoftPress
                   onPress={running ? pause : play}
-                  className="flex-1 items-center rounded-full"
+                  className="flex-1 items-center rounded-[8px]"
                   style={ctaFill(look.accent)}
                 >
                   <Text className="text-[15px] font-semibold" style={{ color: ACCENT_INK }}>
@@ -367,10 +367,10 @@ export function SessionPlayer() {
                 </SoftPress>
                 <SoftPress
                   onPress={skip}
-                  className="items-center rounded-full px-6"
-                  style={{ ...glassStyle({ variant: "fill", borderRadius: 999 }), minHeight: 52 }}
+                  className="items-center rounded-[8px] px-6"
+                  style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 52 }}
                 >
-                  <Text className="text-[15px] font-semibold text-white">Дальше</Text>
+                  <Text className="text-[15px] font-semibold text-cream">Дальше</Text>
                 </SoftPress>
               </>
             )}

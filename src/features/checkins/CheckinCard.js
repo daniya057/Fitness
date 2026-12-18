@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { lightTap } from "../../lib/haptics";
 import { GhostButton, PrimaryButton } from "../../ui/kit";
 import { glassStyle } from "../../ui/Glass";
+import { MONO } from "../../ui/theme";
 import { coerceTimeId, DAY_TIME_OPTIONS, ENERGY_OPTIONS, PAIN_OPTIONS, SLEEP_OPTIONS } from "../onboarding/quiz";
 import { ChoiceRow } from "../onboarding/ChoiceGrid";
 import { useAuth } from "../auth/AuthContext";
@@ -54,23 +55,23 @@ export function CheckinCard({ startOpen = false, onClose } = {}) {
 
   return (
     <View
-      className="mt-5 rounded-[24px] px-5 py-5"
+      className="mt-5 rounded-[12px] px-5 py-5"
       style={glassStyle({
-        borderRadius: 24,
+        borderRadius: 12,
         lens: false,
-        backgroundColor: "rgba(16, 28, 24, 0.18)",
+        backgroundColor: "rgba(30, 38, 29, 0.18)",
       })}
     >
-      <Text className="text-[11px] font-medium tracking-[1px] text-white/55">СЕГОДНЯ</Text>
-      <Text className="mt-1 text-[20px] font-semibold text-white">Как ты?</Text>
+      <Text className="text-[10px] font-semibold" style={{ fontFamily: MONO, letterSpacing: 1.4, color: "#D89B5C" }}>СЕГОДНЯ</Text>
+      <Text className="mt-1 text-[20px] font-semibold text-cream">Как ты?</Text>
 
-      <Text className="mb-2 mt-4 text-[13px] text-white/55">Силы</Text>
+      <Text className="mb-2 mt-4 text-[13px] text-sage">Силы</Text>
       <ChoiceRow fill options={ENERGY_OPTIONS} value={energy} onChange={setEnergy} />
-      <Text className="mb-2 text-[13px] text-white/55">Сон</Text>
+      <Text className="mb-2 text-[13px] text-sage">Сон</Text>
       <ChoiceRow fill options={SLEEP_OPTIONS} value={sleep} onChange={setSleep} />
-      <Text className="mb-2 text-[13px] text-white/55">Где болит</Text>
+      <Text className="mb-2 text-[13px] text-sage">Где болит</Text>
       <ChoiceRow fill options={[{ id: "none", title: "Нет" }, ...PAIN_OPTIONS]} values={pain} onChange={setPain} multi />
-      <Text className="mb-2 text-[13px] text-white/55">Сколько времени</Text>
+      <Text className="mb-2 text-[13px] text-sage">Сколько времени</Text>
       <ChoiceRow fill options={DAY_TIME_OPTIONS} value={time} onChange={setTime} />
 
       {error ? <Text className="mb-3 text-[14px] font-medium text-accent">{error}</Text> : null}

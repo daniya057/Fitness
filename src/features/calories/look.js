@@ -1,7 +1,7 @@
 export const MACRO_TONE = {
-  protein: { label: "Б", ink: "#90CAF9", fill: "rgba(100,181,246,0.22)" },
-  fat: { label: "Ж", ink: "#FFE082", fill: "rgba(255,213,79,0.22)" },
-  carbs: { label: "У", ink: "#A5D6A7", fill: "rgba(129,199,132,0.22)" },
+  protein: { label: "Б", ink: "#D89B5C", fill: "rgba(216,155,92,0.2)" },
+  fat: { label: "Ж", ink: "#EBC9A6", fill: "rgba(235,201,166,0.2)" },
+  carbs: { label: "У", ink: "#9AA38E", fill: "rgba(154,163,142,0.22)" },
 };
 
 const CATEGORY_LOOK = {

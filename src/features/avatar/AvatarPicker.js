@@ -22,17 +22,17 @@ function ChipRow({ items, worn, onPick, kind, user }) {
           <Pressable
             key={item.id}
             onPress={() => onPick(item)}
-            className="items-center rounded-[22px] px-3 py-3"
+            className="items-center rounded-[10px] px-3 py-3"
             style={glassStyle({
               variant: "fill",
-              borderRadius: 22,
-              backgroundColor: on ? "rgba(125,255,179,0.16)" : "rgba(255,255,255,0.06)",
-              borderColor: on ? "rgba(155,255,200,0.45)" : undefined,
+              borderRadius: 10,
+              backgroundColor: on ? "rgba(216,155,92,0.16)" : "rgba(237,231,214,0.06)",
+              borderColor: on ? "rgba(216,155,92,0.45)" : undefined,
               opacity: open ? 1 : 0.42,
             })}
           >
             <AvatarBadge user={preview} size="sm" hollow={kind === "ring"} />
-            <Text className="mt-2 max-w-[80px] text-center text-[12px] leading-4 text-white/80" numberOfLines={2}>
+            <Text className="mt-2 max-w-[80px] text-center text-[12px] leading-4 text-cream/85" numberOfLines={2}>
               {item.title}
             </Text>
           </Pressable>
@@ -99,36 +99,36 @@ export function AvatarPicker({ open, onToggle }) {
         }}
         className="mb-3 flex-row items-center justify-between"
       >
-        <Text className="text-[12px] font-medium tracking-[1.2px] text-white/55">Значок и окантовка</Text>
+        <Text className="text-[12px] font-medium tracking-[1.2px] text-sage">Значок и окантовка</Text>
         <View className="flex-row items-center" style={{ minHeight: 44 }}>
           <Text className="mr-1 text-[14px] font-medium" style={{ color: getPalette().accent }}>
             {shown ? "Скрыть" : "Выбрать"}
           </Text>
           <ChevronDown
             size={18}
-            color="rgba(255,255,255,0.45)"
+            color="rgba(237,231,214,0.45)"
             strokeWidth={1.8}
             style={{ transform: [{ rotate: shown ? "180deg" : "0deg" }] }}
           />
         </View>
       </Pressable>
       {shown ? (
-        <View className="rounded-[28px] px-5 py-5" style={glassStyle({ borderRadius: 28 })}>
+        <View className="rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
           <View className="mb-5 items-center">
             <AvatarBadge user={user} size="lg" />
-            <Text className="mt-3 text-[16px] font-semibold text-white">
+            <Text className="mt-3 text-[16px] font-semibold text-cream">
               {face.title} · {ring.title}
             </Text>
-            <Text className="mt-1 text-[12px] text-white/55">
+            <Text className="mt-1 text-[12px] text-sage">
               {step === "face" ? "Шаг 1 из 2 · лицо" : "Шаг 2 из 2 · окантовка"}
             </Text>
-            <Text className="mt-1 text-center text-[12px] leading-4 text-white/45">
+            <Text className="mt-1 text-center text-[12px] leading-4 text-sage/90">
               {step === "face" ? face.blurb : ring.blurb}
             </Text>
           </View>
           {step === "face" ? (
             <>
-              <Text className="mb-3 text-[12px] font-medium tracking-[0.8px] text-white/55">Лицо</Text>
+              <Text className="mb-3 text-[12px] font-medium tracking-[0.8px] text-sage">Лицо</Text>
               <ChipRow items={FACES} worn={user?.avatarFace} user={user} kind="face" onPick={(item) => !busy && pick("face", item)} />
               <View className="mt-5">
                 <PillButton
@@ -145,7 +145,7 @@ export function AvatarPicker({ open, onToggle }) {
             </>
           ) : (
             <>
-              <Text className="mb-3 text-[12px] font-medium tracking-[0.8px] text-white/55">Окантовка</Text>
+              <Text className="mb-3 text-[12px] font-medium tracking-[0.8px] text-sage">Окантовка</Text>
               <ChipRow items={RINGS} worn={user?.avatarRing} user={user} kind="ring" onPick={(item) => !busy && pick("ring", item)} />
               <View className="mt-5">
                 <PillButton
@@ -161,7 +161,7 @@ export function AvatarPicker({ open, onToggle }) {
               </View>
             </>
           )}
-          {hint ? <Text className="mt-4 text-[13px] leading-5 text-white/55">{hint}</Text> : null}
+          {hint ? <Text className="mt-4 text-[13px] leading-5 text-sage">{hint}</Text> : null}
         </View>
       ) : null}
     </View>

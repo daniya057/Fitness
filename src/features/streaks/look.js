@@ -19,82 +19,33 @@ function daysWord(count) {
   return "дней подряд";
 }
 
-export const FLAME_INK = "#FF5C1A";
-export const FLAME_GLOW = "rgba(255, 92, 26, 0.55)";
+export const FLAME_INK = "#D89B5C";
+export const FLAME_GLOW = "rgba(216, 155, 92, 0.5)";
 
+function stage(card, ink, mute, flame, glow, iconBg, chip, radius, accent) {
+  return {
+    card,
+    ink,
+    mute,
+    flame,
+    glow,
+    iconBg,
+    chip,
+    Icon: Flame,
+    fillIcon: true,
+    radius,
+    accent,
+  };
+}
+
+// Field Notes: тёплая бумага, олива и янтарь — стадии различаются оттенком и силой свечения.
 const STAGES = {
-  0: {
-    card: "#E8F5E9",
-    ink: "#1A1A1A",
-    mute: "#666666",
-    flame: "#FF8A4C",
-    glow: "rgba(255, 138, 76, 0.35)",
-    iconBg: "#FFFFFF",
-    chip: "#FFFFFF",
-    Icon: Flame,
-    fillIcon: true,
-    radius: 32,
-  },
-  1: {
-    card: "#C9EBD6",
-    ink: "#1A1A1A",
-    mute: "#2E7D32",
-    flame: FLAME_INK,
-    glow: FLAME_GLOW,
-    iconBg: "#FFFFFF",
-    chip: "#FFFFFF",
-    Icon: Flame,
-    fillIcon: true,
-    radius: 32,
-  },
-  3: {
-    card: "#A5D6A7",
-    ink: "#1B5E20",
-    mute: "#2E7D32",
-    flame: "#FF4D00",
-    glow: "rgba(255, 77, 0, 0.62)",
-    iconBg: "#E8F5E9",
-    chip: "#E8F5E9",
-    Icon: Flame,
-    fillIcon: true,
-    radius: 28,
-  },
-  10: {
-    card: "#2E7D32",
-    ink: "#FFFFFF",
-    mute: "#C8E6C9",
-    flame: "#FF3D00",
-    glow: "rgba(255, 61, 0, 0.7)",
-    iconBg: "#1B5E20",
-    chip: "#1B5E20",
-    Icon: Flame,
-    fillIcon: true,
-    radius: 28,
-  },
-  20: {
-    card: "#FFE082",
-    ink: "#4E342E",
-    mute: "#6D4C41",
-    flame: "#FF6F00",
-    glow: "rgba(255, 111, 0, 0.75)",
-    iconBg: "#FFF8E1",
-    chip: "#FFF8E1",
-    Icon: Flame,
-    fillIcon: true,
-    radius: 36,
-  },
-  100: {
-    card: "#1B5E20",
-    ink: "#FFFFFF",
-    mute: "#A5D6A7",
-    flame: "#FFD54F",
-    glow: "rgba(255, 213, 79, 0.7)",
-    iconBg: "#33691E",
-    chip: "#33691E",
-    Icon: Flame,
-    fillIcon: true,
-    radius: 40,
-  },
+  0: stage("#1E261D", "#EDE7D6", "#9AA38E", "#9AA38E", "rgba(154, 163, 142, 0.32)", "#232C21", "#1E261D", 10, "#9AA38E"),
+  1: stage("#1E261D", "#EDE7D6", "#9AA38E", "#D89B5C", FLAME_GLOW, "#232C21", "#1E261D", 10, "#D89B5C"),
+  3: stage("#26301F", "#EDE7D6", "#9AA38E", "#D89B5C", "rgba(216, 155, 92, 0.6)", "#2D3724", "#26301F", 10, "#D89B5C"),
+  10: stage("#2E2618", "#EDE7D6", "#EBC9A6", "#EBC9A6", "rgba(235, 201, 166, 0.62)", "#3A2F1D", "#2E2618", 10, "#EBC9A6"),
+  20: stage("#3A2F1D", "#EDE7D6", "#EBC9A6", "#D89B5C", "rgba(216, 155, 92, 0.7)", "#463823", "#3A2F1D", 10, "#D89B5C"),
+  100: stage("#45361F", "#EDE7D6", "#EBC9A6", "#EBC9A6", "rgba(235, 201, 166, 0.8)", "#523F24", "#45361F", 10, "#EBC9A6"),
 };
 
 export function lookOfStreak(raw) {

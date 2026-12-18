@@ -83,17 +83,17 @@ export default function WorkoutsScreen() {
             <View className="flex-row items-center" style={{ gap: 8 }}>
               <SoftPress
                 onPress={() => setComposer(true)}
-                className="h-11 w-11 items-center justify-center rounded-full"
+                className="h-11 w-11 items-center justify-center rounded-[8px]"
                 accessibilityLabel="Своя тренировка"
-                style={{ backgroundColor: getPalette().accent, width: 44, height: 44, borderRadius: 999 }}
+                style={{ backgroundColor: getPalette().accent, width: 44, height: 44, borderRadius: 8 }}
               >
-                <Plus size={22} color="#07140F" strokeWidth={2.2} />
+                <Plus size={22} color="#1A1710" strokeWidth={2.2} />
               </SoftPress>
               <ProfileChip />
             </View>
           }
         />
-        <Text className="mb-4 text-[15px] font-medium text-white">
+        <Text className="mb-4 text-[15px] font-medium text-cream">
           {levelLabel(current)}. {leftPhrase}.
         </Text>
         <WorkoutCalendar user={user} />
@@ -108,16 +108,16 @@ export default function WorkoutsScreen() {
                 <Pressable
                   key={item.id}
                   onPress={() => open(item)}
-                  className="flex-1 rounded-[24px] px-4 py-4"
+                  className="flex-1 rounded-[12px] px-4 py-4"
                   style={glassStyle({
                     variant: "fill",
-                    borderRadius: 24,
-                    backgroundColor: on ? "rgba(125,255,179,0.12)" : undefined,
+                    borderRadius: 12,
+                    backgroundColor: on ? "rgba(216,155,92,0.12)" : undefined,
                   })}
                 >
                   <Icon size={18} color={on ? getPalette().accent : getPalette().ink} strokeWidth={1.8} />
-                  <Text className="mt-2 text-[15px] font-semibold text-white">{item.title}</Text>
-                  <Text className="mt-1 text-[12px] text-white/45">{on ? "уже сегодня" : sessionDetail(item)}</Text>
+                  <Text className="mt-2 text-[15px] font-semibold text-cream">{item.title}</Text>
+                  <Text className="mt-1 text-[12px] text-sage/90">{on ? "уже сегодня" : sessionDetail(item)}</Text>
                 </Pressable>
               );
             })}
@@ -125,23 +125,23 @@ export default function WorkoutsScreen() {
         ) : null}
         {mine.length ? (
           <View className="mb-5">
-            <Text className="mb-3 text-[12px] font-medium tracking-[1.2px] text-white/55">Мои</Text>
+            <Text className="mb-3 text-[12px] font-medium tracking-[1.2px] text-sage">Мои</Text>
             {mine.map((item) => (
-              <View key={item.id} className="mb-3 rounded-[24px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 24 })}>
+              <View key={item.id} className="mb-3 rounded-[12px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 12 })}>
                 <Text className="text-[12px] font-medium" style={{ color: customLook.accent }}>
                   Своя
                 </Text>
                 <View className="mt-0.5 flex-row items-center">
-                  <Text className="mr-3 flex-1 text-[18px] font-semibold leading-6 text-white">{item.title}</Text>
+                  <Text className="mr-3 flex-1 text-[18px] font-semibold leading-6 text-cream">{item.title}</Text>
                   <SoftPress
                     onPress={() => open(item)}
-                    className="h-11 w-11 items-center justify-center rounded-full"
-                    style={{ backgroundColor: customLook.accent, width: 44, height: 44, borderRadius: 999 }}
+                    className="h-11 w-11 items-center justify-center rounded-[8px]"
+                    style={{ backgroundColor: customLook.accent, width: 44, height: 44, borderRadius: 8 }}
                   >
                     <Play size={18} color={ACCENT_INK} fill={ACCENT_INK} strokeWidth={1.8} />
                   </SoftPress>
                 </View>
-                <Text className="mt-1 text-[13px] text-white/55">{sessionDetail(item)}</Text>
+                <Text className="mt-1 text-[13px] text-sage">{sessionDetail(item)}</Text>
                 <MoveList session={item} onHint={setHintTitle} />
                 <TextLink label="Убрать" onPress={() => removeCustom(item.id)} />
               </View>
@@ -151,10 +151,10 @@ export default function WorkoutsScreen() {
         <SoftPress
           sheen={false}
           onPress={() => setShowCatalog((value) => !value)}
-          className="mb-5 items-center justify-center rounded-full"
-          style={{ ...glassStyle({ variant: "fill", borderRadius: 999 }), minHeight: 48 }}
+          className="mb-5 items-center justify-center rounded-[8px]"
+          style={{ ...glassStyle({ variant: "fill", borderRadius: 8 }), minHeight: 48 }}
         >
-          <Text className="text-[14px] font-semibold text-white">{showCatalog ? "Скрыть программы" : "Ещё программы"}</Text>
+          <Text className="text-[14px] font-semibold text-cream">{showCatalog ? "Скрыть программы" : "Ещё программы"}</Text>
         </SoftPress>
         {showCatalog ? (
           <>
@@ -166,10 +166,10 @@ export default function WorkoutsScreen() {
                   <Pressable
                     key={group.id}
                     onPress={() => setPicked(group.id)}
-                    className="rounded-full px-4"
+                    className="rounded-[8px] px-4"
                     style={{
                       ...glassStyle({
-                        borderRadius: 999,
+                        borderRadius: 8,
                         backgroundColor: on ? getPalette().pill : getPalette().fill,
                         borderColor: on ? chip.accent : getPalette().line,
                       }),
@@ -187,30 +187,30 @@ export default function WorkoutsScreen() {
 
             {list.map((item) => {
               return (
-                <View key={item.id} className="mb-3 rounded-[24px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 24 })}>
+                <View key={item.id} className="mb-3 rounded-[12px] px-4 py-4" style={glassStyle({ variant: "fill", borderRadius: 12 })}>
                   <Text className="text-[12px] font-medium" style={{ color: look.accent }}>
                     {levelLabel(item.level)}
                   </Text>
                   <View className="mt-0.5 flex-row items-center">
-                    <Text className="mr-3 flex-1 text-[18px] font-semibold leading-6 text-white">{item.title}</Text>
+                    <Text className="mr-3 flex-1 text-[18px] font-semibold leading-6 text-cream">{item.title}</Text>
                     <SoftPress
                       onPress={() => open(item)}
-                      className="h-11 w-11 items-center justify-center rounded-full"
-                      style={{ backgroundColor: look.accent, width: 44, height: 44, borderRadius: 999 }}
+                      className="h-11 w-11 items-center justify-center rounded-[8px]"
+                      style={{ backgroundColor: look.accent, width: 44, height: 44, borderRadius: 8 }}
                     >
                       <Play size={18} color={ACCENT_INK} fill={ACCENT_INK} strokeWidth={1.8} />
                     </SoftPress>
                   </View>
-                  <Text className="mt-1 text-[13px] text-white/55">{sessionDetail(item)}</Text>
+                  <Text className="mt-1 text-[13px] text-sage">{sessionDetail(item)}</Text>
                   <MoveList session={item} onHint={setHintTitle} />
                 </View>
               );
             })}
             {locked ? (
-              <View className="mb-3 rounded-[24px] px-4 py-4 opacity-70" style={glassStyle({ variant: "fill", borderRadius: 24 })}>
-                <Text className="text-[13px] font-medium text-white/55">{levelLabel(locked.level)}</Text>
-                <Text className="mt-1 text-[22px] font-semibold leading-7 text-white">{locked.title}</Text>
-                <Text className="mt-2 text-[13px] text-white/55">
+              <View className="mb-3 rounded-[12px] px-4 py-4 opacity-70" style={glassStyle({ variant: "fill", borderRadius: 12 })}>
+                <Text className="text-[13px] font-medium text-sage">{levelLabel(locked.level)}</Text>
+                <Text className="mt-1 text-[22px] font-semibold leading-7 text-cream">{locked.title}</Text>
+                <Text className="mt-2 text-[13px] text-sage">
                   {sessionDetail(locked)}. {leftPhrase} — и эта откроется.
                 </Text>
                 <MoveList session={locked} onHint={setHintTitle} />

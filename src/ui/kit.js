@@ -3,21 +3,37 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { Eye, EyeOff } from "lucide-react-native";
 import { SoftPress } from "./SoftPress";
 import { glassStyle } from "./Glass";
-import { getPalette } from "./theme";
+import { getPalette, MONO } from "./theme";
 import { ctaFill } from "./cta";
 
-const INK = "#10201A";
+const INK = "#1A1710";
 const LIGHT_ACCENT = "#2E7D32";
 
-export function ScreenHeader({ title, subtitle, right, glass = false }) {
+export function ScreenHeader({ title, subtitle, right, glass = false, eyebrow }) {
   return (
     <View className="mb-6 pt-2">
-      <View className="flex-row items-center justify-between">
-        <Text className={`flex-1 text-[28px] font-semibold ${glass ? "text-white" : "text-ink"}`}>{title}</Text>
+      <View className="flex-row items-start justify-between">
+        <View className="min-w-0 flex-1 pr-3">
+          {eyebrow ? (
+            <Text
+              className="mb-1 text-[10px] font-semibold tracking-[1.2px]"
+              style={{ fontFamily: MONO, color: glass ? getPalette().mute : "#666666" }}
+              numberOfLines={1}
+            >
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Text
+            className={`text-[28px] font-semibold leading-9 ${glass ? "text-cream" : "text-ink"}`}
+            numberOfLines={2}
+          >
+            {title}
+          </Text>
+        </View>
         {right}
       </View>
       {subtitle ? (
-        <Text className={`mt-2 text-[14px] leading-5 ${glass ? "text-white/60" : "text-mute"}`}>{subtitle}</Text>
+        <Text className={`mt-2 text-[13px] leading-5 ${glass ? "text-sage" : "text-mute"}`}>{subtitle}</Text>
       ) : null}
     </View>
   );
@@ -25,7 +41,10 @@ export function ScreenHeader({ title, subtitle, right, glass = false }) {
 
 export function SectionLabel({ children, glass = false }) {
   return (
-    <Text className={`mb-3 text-[12px] font-medium tracking-[1.2px] ${glass ? "text-white/55" : "text-mute"}`}>
+    <Text
+      className="mb-2 text-[10px] font-semibold tracking-[1.4px]"
+      style={{ fontFamily: MONO, textTransform: "uppercase", color: glass ? getPalette().accent : "#2E7D32" }}
+    >
       {children}
     </Text>
   );
@@ -36,7 +55,7 @@ export function PrimaryButton({ label, onPress, busy, disabled, glass = true }) 
   const backgroundColor = glass
     ? idle
       ? getPalette().accent
-      : "rgba(155,255,200,0.45)"
+      : "rgba(216,155,92,0.42)"
     : idle
       ? LIGHT_ACCENT
       : "#66BB6A";
@@ -44,7 +63,7 @@ export function PrimaryButton({ label, onPress, busy, disabled, glass = true }) 
     <SoftPress
       onPress={onPress}
       disabled={disabled || busy}
-      className="w-full items-center justify-center rounded-full"
+      className="w-full items-center justify-center"
       style={ctaFill(backgroundColor)}
     >
       <Text className="text-[15px] font-semibold" style={{ color: glass ? INK : "#FFFFFF" }}>
@@ -58,18 +77,18 @@ export function GhostButton({ label, onPress, glass = false }) {
   return (
     <SoftPress
       onPress={onPress}
-      className={`w-full items-center justify-center rounded-full ${glass ? "" : "bg-card"}`}
+      className={`w-full items-center justify-center ${glass ? "" : "bg-card"}`}
       style={
         glass
           ? {
-              ...glassStyle({ variant: "fill", borderRadius: 999 }),
-              minHeight: 48,
+              ...glassStyle({ variant: "fill", borderRadius: 8 }),
+              minHeight: 46,
               paddingHorizontal: 20,
             }
-          : { minHeight: 48, borderRadius: 999, paddingHorizontal: 20 }
+          : { minHeight: 46, borderRadius: 8, paddingHorizontal: 20 }
       }
     >
-      <Text className={`text-[15px] font-medium ${glass ? "text-white" : "text-ink"}`}>{label}</Text>
+      <Text className={`text-[15px] font-medium ${glass ? "text-cream" : "text-ink"}`}>{label}</Text>
     </SoftPress>
   );
 }
@@ -78,10 +97,12 @@ export function MintButton({ label, onPress }) {
   return (
     <SoftPress
       onPress={onPress}
-      className="items-center justify-center rounded-full bg-mint"
-      style={{ minHeight: 48, paddingHorizontal: 20, borderRadius: 999 }}
+      className="items-center justify-center bg-mint"
+      style={{ minHeight: 46, paddingHorizontal: 20, borderRadius: 8 }}
     >
-      <Text className="text-[15px] font-medium text-ink">{label}</Text>
+      <Text className="text-[15px] font-medium" style={{ color: INK }}>
+        {label}
+      </Text>
     </SoftPress>
   );
 }
@@ -92,9 +113,12 @@ export function TextLink({ label, onPress, danger = false }) {
       sheen={false}
       onPress={onPress}
       className="items-center justify-center px-2"
-      style={{ minHeight: 48 }}
+      style={{ minHeight: 44 }}
     >
-      <Text className="text-[15px] font-semibold" style={{ color: danger ? "rgba(255,170,170,0.95)" : getPalette().accent }}>
+      <Text
+        className="text-[14px] font-semibold"
+        style={{ color: danger ? "rgba(201,123,90,0.95)" : getPalette().accent }}
+      >
         {label}
       </Text>
     </SoftPress>
@@ -111,27 +135,27 @@ export function PillButton({ label, onPress, tone = "ghost", disabled, wide = fa
     <SoftPress
       onPress={onPress}
       disabled={disabled}
-      className={`${wide ? "w-full " : ""}items-center justify-center rounded-full`}
-      sheen={on}
+      className={`${wide ? "w-full " : ""}items-center justify-center`}
+      sheen={false}
       style={
         on
           ? {
-              minHeight: 48,
-              paddingHorizontal: 18,
-              borderRadius: 999,
+              minHeight: 44,
+              paddingHorizontal: 16,
+              borderRadius: 6,
               backgroundColor: getPalette().accent,
             }
           : fill
             ? {
-                ...glassStyle({ variant: "fill", borderRadius: 999 }),
-                minHeight: 48,
-                paddingHorizontal: 18,
+                ...glassStyle({ variant: "fill", borderRadius: 6 }),
+                minHeight: 44,
+                paddingHorizontal: 16,
               }
             : {
-                minHeight: 48,
-                paddingHorizontal: 18,
-                borderRadius: 999,
-                backgroundColor: mint ? "#C9EBD6" : accent ? LIGHT_ACCENT : canvas ? "#FFFFFF" : "#F8F9FA",
+                minHeight: 44,
+                paddingHorizontal: 16,
+                borderRadius: 6,
+                backgroundColor: mint ? getPalette().accentSoft : accent ? LIGHT_ACCENT : canvas ? "#FFFFFF" : "#F8F9FA",
                 ...(canvas ? { borderWidth: 1, borderColor: "rgba(26,26,26,0.1)" } : null),
               }
       }
@@ -139,7 +163,7 @@ export function PillButton({ label, onPress, tone = "ghost", disabled, wide = fa
       <Text
         className="text-[14px] font-semibold"
         style={{
-          color: on || mint ? INK : accent ? "#FFFFFF" : fill ? "rgba(255,255,255,0.88)" : "#1A1A1A",
+          color: on || mint ? INK : accent ? "#FFFFFF" : fill ? getPalette().ink : "#1A1A1A",
         }}
       >
         {label}
@@ -155,18 +179,23 @@ export function Field({ label, inputName, glass = false, secureTextEntry, onFocu
   const hidden = secret && !shown;
   return (
     <View className="mb-4">
-      <Text className={`mb-2 text-[12px] font-medium tracking-[0.8px] ${glass ? "text-white/55" : "text-mute"}`}>{label}</Text>
+      <Text
+        className="mb-2 text-[10px] font-semibold tracking-[1.2px]"
+        style={{ fontFamily: MONO, textTransform: "uppercase", color: glass ? getPalette().mute : "#666666" }}
+      >
+        {label}
+      </Text>
       <View>
         <TextInput
-          className={`rounded-2xl px-4 text-[16px] ${glass ? "text-white" : "bg-card text-ink"}`}
-          placeholderTextColor={glass ? "#8A8A8A" : "#9E9E9E"}
+          className={`rounded-[8px] px-4 text-[16px] ${glass ? "text-cream" : "bg-card text-ink"}`}
+          placeholderTextColor={glass ? getPalette().faint : "#9E9E9E"}
           selectionColor={glass ? getPalette().accent : LIGHT_ACCENT}
           style={[
-            { minHeight: 48, paddingVertical: 12, paddingRight: secret ? 52 : 16 },
-            glass ? glassStyle({ variant: "fill", borderRadius: 16 }) : { borderWidth: 1, borderColor: "transparent" },
+            { minHeight: 46, paddingVertical: 12, paddingRight: secret ? 52 : 16 },
+            glass ? glassStyle({ variant: "fill", borderRadius: 8 }) : { borderWidth: 1, borderColor: "transparent" },
             focused
               ? glass
-                ? { borderColor: "rgba(143,220,184,0.6)", backgroundColor: "rgba(255,255,255,0.09)" }
+                ? { borderColor: "rgba(216,155,92,0.62)", backgroundColor: "rgba(35,44,34,0.96)" }
                 : { borderColor: LIGHT_ACCENT }
               : null,
           ]}
@@ -192,9 +221,9 @@ export function Field({ label, inputName, glass = false, secureTextEntry, onFocu
             style={{ position: "absolute", right: 8, top: 0, bottom: 0, width: 44, alignItems: "center", justifyContent: "center" }}
           >
             {shown ? (
-              <EyeOff size={18} color={glass ? "rgba(255,255,255,0.55)" : "#666666"} strokeWidth={1.8} />
+              <EyeOff size={18} color={glass ? getPalette().mute : "#666666"} strokeWidth={1.8} />
             ) : (
-              <Eye size={18} color={glass ? "rgba(255,255,255,0.55)" : "#666666"} strokeWidth={1.8} />
+              <Eye size={18} color={glass ? getPalette().mute : "#666666"} strokeWidth={1.8} />
             )}
           </Pressable>
         ) : null}
@@ -207,10 +236,17 @@ export function StatRow({ label, value, last, glass = false }) {
   return (
     <View>
       <View className="flex-row items-center justify-between py-4">
-        <Text className={`text-[15px] ${glass ? "text-white/80" : "text-ink"}`}>{label}</Text>
-        <Text className={`ml-4 flex-1 text-right text-[14px] font-medium ${glass ? "text-white/55" : "text-mute"}`}>{value}</Text>
+        <Text className={`text-[14px] ${glass ? "text-cream/85" : "text-ink"}`}>{label}</Text>
+        <Text className={`ml-4 flex-1 text-right text-[13px] font-medium ${glass ? "text-sage" : "text-mute"}`}>
+          {value}
+        </Text>
       </View>
-      {last ? null : <View className="h-px" style={{ backgroundColor: glass ? "rgba(255,255,255,0.1)" : "rgba(26,26,26,0.05)" }} />}
+      {last ? null : (
+        <View
+          className="h-px"
+          style={{ backgroundColor: glass ? "rgba(237,231,214,0.10)" : "rgba(26,26,26,0.05)" }}
+        />
+      )}
     </View>
   );
 }

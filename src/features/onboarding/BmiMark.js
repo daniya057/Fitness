@@ -22,17 +22,17 @@ export function BmiMark({ kg, heightCm, goalKg }) {
   const normalWidth = Math.max(0, bmiRatio(NORMAL_TO) * width - normalLeft);
 
   return (
-    <View className="rounded-[16px] px-4 py-3" style={glassStyle({ borderRadius: 16 })}>
+    <View className="rounded-[8px] px-4 py-3" style={glassStyle({ borderRadius: 8 })}>
       <View className="flex-row items-end justify-between">
-        <Text className="text-[11px] text-white/45">ИМТ</Text>
-        <Text className="text-[22px] font-semibold text-white">{formatBmi(value)}</Text>
+        <Text className="text-[11px] text-sage/90">ИМТ</Text>
+        <Text className="text-[22px] font-semibold text-cream">{formatBmi(value)}</Text>
       </View>
       <Text className="mt-0.5 text-[13px] font-medium" style={{ color: band.color }}>
         {band.title}
-        {showGoal ? <Text className="font-normal text-white/45"> → цель {formatBmi(goalValue)}</Text> : null}
+        {showGoal ? <Text className="font-normal text-sage/90"> → цель {formatBmi(goalValue)}</Text> : null}
       </Text>
       <View className="mt-3" style={{ paddingTop: 4, paddingBottom: 16 }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <View className="overflow-hidden rounded-full" style={{ height: BAR, backgroundColor: "rgba(255,255,255,0.14)" }}>
+        <View className="overflow-hidden rounded-[8px]" style={{ height: BAR, backgroundColor: "rgba(237,231,214,0.14)" }}>
           {width > 0 ? (
             <View
               style={{
@@ -40,7 +40,7 @@ export function BmiMark({ kg, heightCm, goalKg }) {
                 left: normalLeft,
                 width: normalWidth,
                 height: BAR,
-                backgroundColor: "rgba(155,255,200,0.55)",
+                backgroundColor: "rgba(216,155,92,0.55)",
               }}
             />
           ) : null}
@@ -55,14 +55,14 @@ export function BmiMark({ kg, heightCm, goalKg }) {
                 top: 4 + BAR / 2 - KNOB / 2,
                 width: KNOB,
                 height: KNOB,
-                borderRadius: 999,
-                backgroundColor: "#F4FFF8",
+                borderRadius: 8,
+                backgroundColor: "#EDE7D6",
               }}
             />
             {TICKS.map((tick) => (
               <Text
                 key={tick}
-                className="text-[10px] text-white/35"
+                className="text-[10px] text-sage/70"
                 style={{
                   position: "absolute",
                   left: bmiRatio(tick) * width - 14,

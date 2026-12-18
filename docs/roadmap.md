@@ -4,7 +4,7 @@
 
 Стек и продукт: максимальный Time-to-Market, привычка без вины, «любое движение считается».
 
-Сейчас: **фаза 1, одиночный день**. Тема тёмная, мята. Данные — JSON-файлы и локальный Node, не Supabase. Пять вкладок уже в баре.
+Сейчас: **фаза 1, одиночный день**. Тема тёмная, Field Notes (олива и янтарь). Данные — JSON-файлы и локальный Node, не Supabase. Пять вкладок уже в баре.
 
 ## Фаза 1: Инициализация и прототип MVP (недели 1–2)
 
@@ -13,7 +13,7 @@
 ### Спринт 1: среда и данные
 
 - [x] Expo Managed Workflow + JavaScript (JSX)
-- [x] NativeWind и дизайн-токены (тёмная мятная тема)
+- [x] NativeWind и дизайн-токены (тёмная тема Field Notes)
 - [ ] Проект Supabase и схема — цель, в коде нет:
   - `profiles` (id, username, avatar_url, core_streak)
   - `activities_log` (id, user_id, type, duration, created_at)

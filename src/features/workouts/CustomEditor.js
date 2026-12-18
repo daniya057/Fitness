@@ -23,20 +23,20 @@ function Qty({ label, value, min, max, onChange }) {
 
   return (
     <View className="flex-1">
-      <Text className="mb-2 text-[11px] text-white/45">{label}</Text>
+      <Text className="mb-2 text-[11px] text-sage/90">{label}</Text>
       <View className="flex-row items-center">
         <SoftPress
           onPress={() => bump(-1)}
-          className="h-11 w-11 items-center justify-center rounded-full"
-          style={{ width: 44, height: 44, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.08)" }}
+          className="h-11 w-11 items-center justify-center rounded-[8px]"
+          style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: "rgba(237,231,214,0.08)" }}
         >
           <Minus size={16} color={getPalette().ink} strokeWidth={2} />
         </SoftPress>
-        <Text className="mx-2 w-8 text-center text-[16px] font-semibold text-white">{value}</Text>
+        <Text className="mx-2 w-8 text-center text-[16px] font-semibold text-cream">{value}</Text>
         <SoftPress
           onPress={() => bump(1)}
-          className="h-11 w-11 items-center justify-center rounded-full"
-          style={{ width: 44, height: 44, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.08)" }}
+          className="h-11 w-11 items-center justify-center rounded-[8px]"
+          style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: "rgba(237,231,214,0.08)" }}
         >
           <Plus size={16} color={getPalette().ink} strokeWidth={2} />
         </SoftPress>
@@ -125,14 +125,14 @@ export function CustomEditor({ onClose }) {
         <ScreenHeader glass title="Своя тренировка" subtitle="Несколько упражнений подряд, у каждого свои повторы" />
         <Field glass label="Название" value={name} onChangeText={setName} maxLength={32} />
 
-        <Text className="mb-3 text-[15px] font-semibold text-white">
+        <Text className="mb-3 text-[15px] font-semibold text-cream">
           {moves.length ? `${moves.length} из 8 · можно ещё` : "Добавь упражнения"}
         </Text>
 
         {moves.map((item) => (
-          <View key={item.key} className="mb-3 rounded-[16px] px-4 py-3" style={glassStyle({ borderRadius: 16 })}>
+          <View key={item.key} className="mb-3 rounded-[8px] px-4 py-3" style={glassStyle({ borderRadius: 8 })}>
             <View className="flex-row items-center justify-between">
-              <Text className="mr-3 flex-1 text-[16px] font-semibold text-white">{item.title}</Text>
+              <Text className="mr-3 flex-1 text-[16px] font-semibold text-cream">{item.title}</Text>
               <Pressable
                 onPress={async () => {
                   await lightTap();
@@ -141,7 +141,7 @@ export function CustomEditor({ onClose }) {
                 className="h-11 w-11 items-center justify-center"
                 style={{ minHeight: 44, minWidth: 44 }}
               >
-                <X size={18} color="rgba(255,255,255,0.55)" strokeWidth={1.8} />
+                <X size={18} color="rgba(237,231,214,0.55)" strokeWidth={1.8} />
               </Pressable>
             </View>
             <View className="mt-2 flex-row" style={{ gap: 12 }}>
@@ -164,15 +164,15 @@ export function CustomEditor({ onClose }) {
         ))}
 
         {full ? (
-          <Text className="mb-4 text-[14px] text-white/55">Дальше не влезет — убери одно или сохрани.</Text>
+          <Text className="mb-4 text-[14px] text-sage">Дальше не влезет — убери одно или сохрани.</Text>
         ) : (
           <>
-            <Text className="mb-2 text-[12px] font-medium tracking-[0.8px] text-white/55">
+            <Text className="mb-2 text-[12px] font-medium tracking-[0.8px] text-sage">
               {moves.length ? "Следующее упражнение" : "Упражнение"}
             </Text>
             <View className="mb-3 flex-row items-center" style={{ gap: 8 }}>
               <TextInput
-                className="flex-1 rounded-2xl px-4 text-[16px] text-white"
+                className="flex-1 rounded-[10px] px-4 text-[16px] text-cream"
                 placeholder="Найди или напиши своё"
                 placeholderTextColor="#8A8A8A"
                 value={query}
@@ -184,13 +184,13 @@ export function CustomEditor({ onClose }) {
                 onSubmitEditing={() => addMove(query)}
                 style={[
                   { minHeight: 48, paddingVertical: 12 },
-                  glassStyle({ variant: "fill", borderRadius: 16 }),
+                  glassStyle({ variant: "fill", borderRadius: 8 }),
                 ]}
               />
               <SoftPress
                 onPress={() => addMove(query.trim() || hits[0] || "")}
-                className="h-12 w-12 items-center justify-center rounded-full"
-                style={{ width: 48, height: 48, borderRadius: 999, backgroundColor: getPalette().accent }}
+                className="h-12 w-12 items-center justify-center rounded-[8px]"
+                style={{ width: 48, height: 48, borderRadius: 8, backgroundColor: getPalette().accent }}
               >
                 <Plus size={20} color="#FFFFFF" strokeWidth={2.2} />
               </SoftPress>
@@ -201,10 +201,10 @@ export function CustomEditor({ onClose }) {
                   <Pressable
                     key={title}
                     onPress={() => addMove(title)}
-                    className="mb-2 rounded-[16px] px-4 py-3"
-                    style={glassStyle({ variant: "fill", borderRadius: 16 })}
+                    className="mb-2 rounded-[8px] px-4 py-3"
+                    style={glassStyle({ variant: "fill", borderRadius: 8 })}
                   >
-                    <Text className="text-[15px] text-white">{title}</Text>
+                    <Text className="text-[15px] text-cream">{title}</Text>
                   </Pressable>
                 ))}
               </View>

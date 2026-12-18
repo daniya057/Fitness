@@ -36,7 +36,7 @@ export function AuthGate({ children }) {
     return (
       <View className="flex-1 items-center justify-center" style={{ backgroundColor: getPalette().bg }}>
         <StatusBar style="light" />
-        <Text className="text-[16px] text-white/60">Секунду</Text>
+        <Text className="text-[16px] text-sage">Секунду</Text>
       </View>
     );
   }

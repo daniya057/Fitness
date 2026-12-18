@@ -84,7 +84,7 @@ export function SoftPress({ children, onPress, className, disabled, style, sheen
               top: -40,
               bottom: -40,
               width: 28,
-              backgroundColor: "rgba(255,255,255,0.34)",
+              backgroundColor: "rgba(237,231,214,0.34)",
             },
             sheenStyle,
           ]}

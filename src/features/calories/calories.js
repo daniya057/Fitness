@@ -30,19 +30,19 @@ import { dailyKcalTarget, targetHint } from "./target";
 
 function DayTotals({ totals, target, fill, guessedSex }) {
   return (
-    <View className="rounded-[24px] px-5 py-5" style={glassStyle({ borderRadius: 24 })}>
-      <Text className="text-[13px] font-medium text-white/55">Итого за день</Text>
+    <View className="rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
+      <Text className="text-[13px] font-medium text-sage">Итого за день</Text>
       <View className="mt-1 flex-row items-end">
-        <Text className="text-[42px] font-semibold leading-[46px] text-white">{totals.kcal}</Text>
-        <Text className="mb-1.5 ml-2 text-[16px] text-white/55">/ {target.kcal} ккал</Text>
+        <Text className="text-[42px] font-semibold leading-[46px] text-cream">{totals.kcal}</Text>
+        <Text className="mb-1.5 ml-2 text-[16px] text-sage">/ {target.kcal} ккал</Text>
       </View>
-      <View className="mt-4 h-[10px] overflow-hidden rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.12)" }}>
-        <View className="h-full rounded-full" style={{ width: `${fill}%`, backgroundColor: getPalette().bar }} />
+      <View className="mt-4 h-[10px] overflow-hidden rounded-[8px]" style={{ backgroundColor: "rgba(237,231,214,0.12)" }}>
+        <View className="h-full rounded-[8px]" style={{ width: `${fill}%`, backgroundColor: getPalette().bar }} />
       </View>
       {guessedSex ? (
-        <Text className="mt-3 text-[13px] leading-5 text-white/55">Укажи пол в профиле — ориентир станет точнее.</Text>
+        <Text className="mt-3 text-[13px] leading-5 text-sage">Укажи пол в профиле — ориентир станет точнее.</Text>
       ) : null}
-      <Text className="mt-3 text-[12px] leading-4 text-white/45">Ориентир, не назначение врача.</Text>
+      <Text className="mt-3 text-[12px] leading-4 text-sage/90">Ориентир, не назначение врача.</Text>
       <MacroBadges protein={totals.protein} fat={totals.fat} carbs={totals.carbs} />
     </View>
   );
@@ -73,16 +73,16 @@ function GramCounter({ value, onChange }) {
 
   return (
     <View className="mb-5">
-      <Text className="mb-2 text-[13px] font-medium text-white/55">Вес порции</Text>
+      <Text className="mb-2 text-[13px] font-medium text-sage">Вес порции</Text>
       <View className="flex-row items-center justify-between">
         <SoftPress
           onPress={() => bump(-10)}
-          className="h-14 w-14 shrink-0 items-center justify-center rounded-full"
-          style={glassStyle({ variant: "fill", borderRadius: 999 })}
+          className="h-14 w-14 shrink-0 items-center justify-center rounded-[8px]"
+          style={glassStyle({ variant: "fill", borderRadius: 8 })}
         >
-          <Text className="text-[28px] leading-8 text-white">−</Text>
+          <Text className="text-[28px] leading-8 text-cream">−</Text>
         </SoftPress>
-        <View className="mx-3 h-14 flex-1 flex-row items-center justify-center rounded-2xl px-3" style={glassStyle({ variant: "fill", borderRadius: 16 })}>
+        <View className="mx-3 h-14 flex-1 flex-row items-center justify-center rounded-[10px] px-3" style={glassStyle({ variant: "fill", borderRadius: 8 })}>
           <TextInput
             value={draft}
             onChangeText={applyText}
@@ -92,17 +92,17 @@ function GramCounter({ value, onChange }) {
               }
             }}
             keyboardType="number-pad"
-            className="text-center text-[32px] font-semibold text-white"
+            className="text-center text-[32px] font-semibold text-cream"
             style={{ width: Math.max(72, String(draft || value).length * 22), flexGrow: 0 }}
           />
-          <Text className="text-[16px] font-medium text-white/55">г</Text>
+          <Text className="text-[16px] font-medium text-sage">г</Text>
         </View>
         <SoftPress
           onPress={() => bump(10)}
-          className="h-14 w-14 shrink-0 items-center justify-center rounded-full"
-          style={glassStyle({ variant: "fill", borderRadius: 999 })}
+          className="h-14 w-14 shrink-0 items-center justify-center rounded-[8px]"
+          style={glassStyle({ variant: "fill", borderRadius: 8 })}
         >
-          <Text className="text-[28px] leading-8 text-white">+</Text>
+          <Text className="text-[28px] leading-8 text-cream">+</Text>
         </SoftPress>
       </View>
     </View>
@@ -277,20 +277,20 @@ export default function CaloriesScreen() {
               onChangeText={setQuery}
               placeholder="Яблоко, гречка, курица…"
               placeholderTextColor="#8A8A8A"
-              className="mr-2 flex-1 rounded-2xl px-4 text-[16px] text-white"
-              style={[glassStyle({ borderRadius: 16 }), { minHeight: 48 }]}
+              className="mr-2 flex-1 rounded-[10px] px-4 text-[16px] text-cream"
+              style={[glassStyle({ borderRadius: 8 }), { minHeight: 48 }]}
             />
             <SoftPress
               onPress={() => setScanOpen(true)}
-              className="items-center justify-center rounded-2xl"
+              className="items-center justify-center rounded-[10px]"
               style={{
                 width: 48,
                 height: 48,
-                borderRadius: 16,
+                borderRadius: 8,
                 backgroundColor: getPalette().accent,
               }}
             >
-              <ScanLine size={22} color="#07140F" strokeWidth={2.2} />
+              <ScanLine size={22} color="#1A1710" strokeWidth={2.2} />
             </SoftPress>
           </View>
           <View className="relative mt-3 overflow-hidden">
@@ -318,9 +318,9 @@ export default function CaloriesScreen() {
           </View>
 
           {picked && portion ? (
-            <View ref={portionRef} className="mt-4 rounded-[24px] px-5 py-6" style={glassStyle({ borderRadius: 24, backgroundColor: "rgba(125,255,179,0.1)" })}>
-              <Text className="text-[18px] font-semibold text-white">{picked.name}</Text>
-              <Text className="mt-1 text-[13px] text-white/55">
+            <View ref={portionRef} className="mt-4 rounded-[12px] px-5 py-6" style={glassStyle({ borderRadius: 12, backgroundColor: "rgba(216,155,92,0.1)" })}>
+              <Text className="text-[18px] font-semibold text-cream">{picked.name}</Text>
+              <Text className="mt-1 text-[13px] text-sage">
                 На 100 г: {Math.round(picked.kcal)} ккал
                 {picked.source === "guess" ? " · ориентир по названию пачки, не с этикетки" : ""}
                 {picked.source === "list" ? " · название с Barcode List, КБЖУ на этикетке не нашли" : ""}
@@ -332,16 +332,16 @@ export default function CaloriesScreen() {
               {picked.packGrams ? (
                 <SoftPress
                   onPress={() => setGrams(Math.round(Number(picked.packGrams)))}
-                  className="mb-5 items-center rounded-full py-3"
-                  style={glassStyle({ variant: "fill", borderRadius: 999 })}
+                  className="mb-5 items-center rounded-[8px] py-3"
+                  style={glassStyle({ variant: "fill", borderRadius: 8 })}
                 >
-                  <Text className="text-[15px] font-semibold text-white">
+                  <Text className="text-[15px] font-semibold text-cream">
                     Вся пачка · {picked.packGrams} {picked.packUnit === "ml" ? "мл" : "г"}
                   </Text>
                 </SoftPress>
               ) : null}
               <View className="mb-5">
-                <Text className="mb-2 text-[13px] text-white/55">{portion.kcal} ккал в порции</Text>
+                <Text className="mb-2 text-[13px] text-sage">{portion.kcal} ккал в порции</Text>
                 <MacroBadges protein={portion.protein} fat={portion.fat} carbs={portion.carbs} />
               </View>
               <PrimaryButton
@@ -358,7 +358,7 @@ export default function CaloriesScreen() {
           ) : null}
 
           {!query.trim() && category === "all" ? (
-            <Text className="mt-4 text-[12px] font-medium tracking-[1px] text-white/45">ЧАСТО КЛАДУТ</Text>
+            <Text className="mt-4 text-[12px] font-medium tracking-[1px] text-sage/90">ЧАСТО КЛАДУТ</Text>
           ) : null}
           {found.length > 0 ? (
             <View className="mt-4">
@@ -375,7 +375,7 @@ export default function CaloriesScreen() {
               ))}
             </View>
           ) : (
-            <Text className="mt-4 text-[13px] leading-5 text-white/55">
+            <Text className="mt-4 text-[13px] leading-5 text-sage">
               {searching
                 ? "Ищем в таблицах и магазинах…"
                 : query.trim() || category !== "all"
@@ -388,7 +388,7 @@ export default function CaloriesScreen() {
         <View className="mt-8">
           <SectionLabel glass>За сегодня</SectionLabel>
           {items.length === 0 ? (
-            <Text className="text-[14px] leading-5 text-white/55">Пока пусто. Это нормально — день ещё идёт.</Text>
+            <Text className="text-[14px] leading-5 text-sage">Пока пусто. Это нормально — день ещё идёт.</Text>
           ) : (
             items.map((item, index) => {
               const catalog = foodById(item.foodId);
@@ -431,13 +431,13 @@ export default function CaloriesScreen() {
             style={{
               width: "100%",
               maxWidth: 360,
-              ...glassStyle({ borderRadius: 28, backgroundColor: "rgba(10, 26, 20, 0.96)" }),
+              ...glassStyle({ borderRadius: 12, backgroundColor: "rgba(26, 34, 25, 0.96)" }),
               paddingHorizontal: 22,
               paddingVertical: 24,
             }}
           >
-            <Text className="text-[20px] font-semibold text-white">Уже в дневнике</Text>
-            <Text className="mt-2 text-[14px] leading-5 text-white/60">
+            <Text className="text-[20px] font-semibold text-cream">Уже в дневнике</Text>
+            <Text className="mt-2 text-[14px] leading-5 text-sage">
               Добавить «{repeat?.food?.name || "этот продукт"}» ещё раз?
             </Text>
             <View className="mt-5">

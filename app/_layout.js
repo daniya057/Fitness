@@ -10,7 +10,7 @@ import { PortraitShell } from "../src/ui/PortraitShell";
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#101C18" }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#121711" }}>
       <SafeAreaProvider>
         <AuthProvider>
           <PortraitShell>

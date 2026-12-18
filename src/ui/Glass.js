@@ -12,94 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-export const GLASS_BG = "#101C18";
-
-const LENS_ID = "lg-lens-clear";
-
-function roundedSdf(nx, ny) {
-  const radius = 0.06;
-  const px = nx - 0.5;
-  const py = ny - 0.5;
-  const qx = Math.abs(px) - 0.5 + radius;
-  const qy = Math.abs(py) - 0.5 + radius;
-  const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
-  const inside = Math.min(Math.max(qx, qy), 0);
-  return outside + inside - radius;
-}
-
-function rimMapUrl() {
-  const size = 160;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  const image = context.createImageData(size, size);
-  const band = 0.055;
-  const sample = (px, py) => roundedSdf(px, py);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const nx = (x + 0.5) / size;
-      const ny = (y + 0.5) / size;
-      const dist = sample(nx, ny);
-      let dx = 128;
-      let dy = 128;
-      if (dist < 0 && dist > -band) {
-        const eps = 0.004;
-        const gx = sample(nx + eps, ny) - sample(nx - eps, ny);
-        const gy = sample(nx, ny + eps) - sample(nx, ny - eps);
-        const len = Math.hypot(gx, gy) || 1;
-        const edge = 1 - -dist / band;
-        const push = edge * 96;
-        dx = Math.max(0, Math.min(255, 128 + (gx / len) * push));
-        dy = Math.max(0, Math.min(255, 128 + (gy / len) * push));
-      }
-      const index = (y * size + x) * 4;
-      image.data[index] = dx;
-      image.data[index + 1] = dy;
-      image.data[index + 2] = 128;
-      image.data[index + 3] = 255;
-    }
-  }
-  context.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
-}
-
-function ensureLens() {
-  if (Platform.OS !== "web" || typeof document === "undefined" || !document.body) {
-    return false;
-  }
-  const previous = document.getElementById("lg-lens-svg");
-  if (previous) {
-    previous.remove();
-  }
-  if (typeof CSS !== "undefined" && !CSS.supports("backdrop-filter", `url(#${LENS_ID})`)) {
-    return false;
-  }
-  try {
-  const href = rimMapUrl();
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("id", "lg-lens-svg");
-  svg.setAttribute("aria-hidden", "true");
-  svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
-  svg.innerHTML = `<filter id="${LENS_ID}" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" x="-0.04" y="-0.04" width="1.08" height="1.08" color-interpolation-filters="sRGB">
-    <feImage href="${href}" result="map" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="-0.06" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="-0.045" xChannelSelector="R" yChannelSelector="G" result="bendR"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="-0.075" xChannelSelector="R" yChannelSelector="G" result="bendB"/>
-    <feColorMatrix in="bendR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-    <feColorMatrix in="bent" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
-    <feColorMatrix in="bendB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
-    <feBlend in="red" in2="green" mode="screen" result="rg"/>
-    <feBlend in="rg" in2="blue" mode="screen"/>
-  </filter>`;
-  document.body.appendChild(svg);
-  return true;
-  } catch {
-    return false;
-  }
-}
-
-let lensOn = null;
+export const GLASS_BG = "#121711";
 
 function onPhone() {
   if (Platform.OS === "ios" || Platform.OS === "android") {
@@ -111,102 +24,54 @@ function onPhone() {
   return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 }
 
-function isSafariWeb() {
-  if (Platform.OS !== "web" || typeof navigator === "undefined") {
-    return false;
-  }
-  const ua = navigator.userAgent || "";
-  return /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/i.test(ua);
-}
-
-function usesFrost() {
-  return onPhone() || isSafariWeb();
-}
-
-function lensEnabled() {
-  if (usesFrost()) {
-    return false;
-  }
-  if (lensOn == null) {
-    lensOn = ensureLens();
-  }
-  return lensOn;
-}
-
-function materialShadow(thick, frost) {
-  if (frost) {
-    if (thick) {
-      return "0 28px 64px rgba(0,0,0,0.46), inset 0 1px 1px rgba(255,255,255,0.78), inset 0 8px 22px rgba(255,255,255,0.1), inset 0 -12px 20px rgba(255,255,255,0.05), inset 1px 0 1px rgba(255,255,255,0.3), inset -1px 0 1px rgba(255,255,255,0.2)";
-    }
-    return "0 12px 28px rgba(0,0,0,0.32), inset 0 1px 1px rgba(255,255,255,0.7), inset 0 6px 14px rgba(255,255,255,0.08), inset 0 -1px 1px rgba(255,255,255,0.16), inset 1px 0 1px rgba(255,255,255,0.22), inset -1px 0 1px rgba(255,255,255,0.16)";
-  }
-  if (thick) {
-    return "0 28px 64px rgba(0,0,0,0.46), inset 0 1px 1px rgba(255,255,255,0.62), inset 0 -10px 18px rgba(255,255,255,0.05), inset 1px 0 1px rgba(255,255,255,0.22), inset -1px 0 1px rgba(255,255,255,0.16)";
-  }
-  return "0 12px 28px rgba(0,0,0,0.32), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -1px 1px rgba(255,255,255,0.14), inset 1px 0 1px rgba(255,255,255,0.16), inset -1px 0 1px rgba(255,255,255,0.12)";
-}
-
+// Плоская панель Field Notes: тёплая бумага на оливковом холсте, без стеклянной мути.
 export function glassStyle(extra) {
   const input = extra || {};
   const variant = input.variant === "fill" ? "fill" : "material";
   const rest = { ...input };
   delete rest.variant;
-  const skipLens = rest.lens === false;
   delete rest.lens;
-  const radius = Number(rest.borderRadius);
-  const thick = variant === "material" && (Number.isFinite(radius) ? radius >= 24 : true);
-  const pill = Number.isFinite(radius) && radius >= 80;
 
   const tone = getPalette();
+  const radius = Number(rest.borderRadius);
+  const thick = variant === "material" && (Number.isFinite(radius) ? radius >= 20 : true);
 
-  if (variant === "fill") {
-    return {
-      backgroundColor: tone.fill,
-      borderWidth: 1,
-      borderColor: tone.line,
-      ...rest,
-    };
-  }
-
-  const frost = usesFrost();
-  const filter = frost
-    ? "blur(11px) saturate(1.18) brightness(1.02)"
-    : "blur(8px) saturate(1.06)";
-  const useLens = !skipLens && !pill && lensEnabled();
-  const lens = useLens ? `url(#${LENS_ID}) ${filter}` : filter;
-
-  return {
-    backgroundColor: "rgba(16, 28, 24, 0.16)",
-    borderWidth: 1,
-    borderColor: tone.line,
-    ...(Platform.OS === "web"
+  const base =
+    variant === "fill"
       ? {
-          overflow: "hidden",
-          backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01) 46%, rgba(255,255,255,0.015))",
-          boxShadow: materialShadow(thick, frost),
-          backdropFilter: lens,
-          WebkitBackdropFilter: lens,
-          isolation: "isolate",
+          backgroundColor: tone.fill,
+          borderWidth: 1,
+          borderColor: tone.line,
         }
       : {
-          backgroundColor: "rgba(255,255,255,0.08)",
-          borderColor: "rgba(255,255,255,0.28)",
-          shadowColor: "#000000",
-          shadowOpacity: 0.4,
-          shadowRadius: thick ? 24 : 12,
-          shadowOffset: { width: 0, height: thick ? 16 : 8 },
-          elevation: thick ? 10 : 6,
-        }),
-    ...rest,
-  };
+          backgroundColor: tone.panel,
+          borderWidth: 1,
+          borderColor: tone.line,
+          ...(Platform.OS === "web"
+            ? {
+                backgroundImage: "linear-gradient(180deg, rgba(35, 44, 34, 0.98), rgba(28, 36, 27, 0.98))",
+                boxShadow: thick ? "0 14px 32px rgba(0,0,0,0.26)" : "0 8px 20px rgba(0,0,0,0.18)",
+              }
+            : {
+                backgroundColor: tone.panel,
+                borderColor: tone.line,
+                shadowColor: "#000000",
+                shadowOpacity: 0.32,
+                shadowRadius: thick ? 18 : 10,
+                shadowOffset: { width: 0, height: thick ? 12 : 6 },
+                elevation: thick ? 6 : 3,
+              }),
+        };
+
+  return { ...base, ...rest };
 }
 
 function Glow() {
-  const opacity = useSharedValue(0.22);
+  const opacity = useSharedValue(0.18);
   const native = Platform.OS !== "web";
 
   useEffect(() => {
-    opacity.value = withRepeat(withTiming(0.45, { duration: 2600, easing: Easing.inOut(Easing.sin) }), -1, true);
+    opacity.value = withRepeat(withTiming(0.34, { duration: 2800, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [opacity]);
 
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
@@ -214,10 +79,10 @@ function Glow() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[{ position: "absolute", top: -36, alignSelf: "center", width: 240, height: 240 }, style]}
+      style={[{ position: "absolute", top: -42, alignSelf: "center", width: 240, height: 240 }, style]}
     >
       {native ? (
-        // На телефоне нет CSS blur — делаем мягкий ореол из вложенных кругов.
+        // На телефоне нет CSS blur — мягкий ореол из вложенных кругов.
         [1, 0.78, 0.56, 0.34].map((k) => (
           <View
             key={k}
@@ -229,8 +94,8 @@ function Glow() {
               width: 240 * k,
               height: 240 * k,
               borderRadius: 120 * k,
-              backgroundColor: "rgba(80, 230, 150, 0.32)",
-              opacity: k === 1 ? 0.32 : 0.5,
+              backgroundColor: "rgba(216, 155, 92, 0.16)",
+              opacity: k === 1 ? 0.28 : 0.44,
             }}
           />
         ))
@@ -240,8 +105,8 @@ function Glow() {
           style={{
             flex: 1,
             borderRadius: 120,
-            backgroundColor: "rgba(80, 230, 150, 0.2)",
-            filter: "blur(36px)",
+            backgroundColor: "rgba(216, 155, 92, 0.13)",
+            filter: "blur(38px)",
           }}
         />
       )}
@@ -249,7 +114,7 @@ function Glow() {
   );
 }
 
-export function AccentGlow({ size = 120, pulse = false, color = "rgba(125,255,179,0.5)" }) {
+export function AccentGlow({ size = 120, pulse = false, color = "rgba(216,155,92,0.20)" }) {
   const opacity = useSharedValue(pulse ? 0.62 : 1);
 
   useEffect(() => {
@@ -278,12 +143,12 @@ export function AccentGlow({ size = 120, pulse = false, color = "rgba(125,255,17
           ...(Platform.OS === "web"
             ? {
                 filter: "blur(20px)",
-                boxShadow: `0 0 ${Math.round(size * 0.4)}px ${Math.round(size * 0.14)}px ${color}`,
+                boxShadow: `0 0 ${Math.round(size * 0.32)}px ${Math.round(size * 0.08)}px ${color}`,
               }
             : {
-                shadowColor: "#76C9A8",
-                shadowOpacity: 0.95,
-                shadowRadius: Math.round(size * 0.38),
+                shadowColor: getPalette().accent,
+                shadowOpacity: 0.7,
+                shadowRadius: Math.round(size * 0.32),
                 shadowOffset: { width: 0, height: 0 },
                 elevation: 4,
               }),
@@ -302,7 +167,7 @@ export function GlassPanel({ children, style, delay = 0, glow = false }) {
           ? FadeIn.duration(380).delay(delay)
           : FadeInDown.duration(520).delay(delay).springify().damping(18).stiffness(150)
       }
-      style={[glassStyle({ borderRadius: 28, ...(Platform.OS === "web" ? { overflow: "hidden" } : null) }), style]}
+      style={[glassStyle({ borderRadius: 12 }), style]}
     >
       {glow ? <Glow /> : null}
       {children}
@@ -315,10 +180,7 @@ const WASH_RINGS = [1, 0.84, 0.68, 0.52, 0.36];
 function WashBlob({ size, color, blur, style, position }) {
   const native = Platform.OS !== "web";
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[{ position: "absolute", width: size, height: size }, position, style]}
-    >
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", width: size, height: size }, position, style]}>
       {native ? (
         // Без CSS blur на телефоне рисуем мягкий переход из вложенных полупрозрачных кругов.
         WASH_RINGS.map((k) => (
@@ -351,22 +213,22 @@ export function AmbientWash() {
   const drift = useSharedValue(0);
 
   useEffect(() => {
-    drift.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.inOut(Easing.sin) }), -1, true);
+    drift.value = withRepeat(withTiming(1, { duration: 11000, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [drift]);
 
   const left = useAnimatedStyle(() => ({
-    opacity: 0.45 + drift.value * 0.35,
-    transform: [{ translateX: -16 + drift.value * 36 }, { translateY: drift.value * 28 }],
+    opacity: 0.32 + drift.value * 0.22,
+    transform: [{ translateX: -12 + drift.value * 28 }, { translateY: drift.value * 22 }],
   }));
   const right = useAnimatedStyle(() => ({
-    opacity: 0.3 + (1 - drift.value) * 0.3,
-    transform: [{ translateX: 12 - drift.value * 28 }, { translateY: -drift.value * 20 }],
+    opacity: 0.24 + (1 - drift.value) * 0.2,
+    transform: [{ translateX: 10 - drift.value * 22 }, { translateY: -drift.value * 16 }],
   }));
 
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-      <WashBlob size={280} color={getPalette().orb} blur={28} position={{ top: -80, left: -40 }} style={left} />
-      <WashBlob size={240} color={getPalette().orbDeep} blur={36} position={{ top: 280, right: -70 }} style={right} />
+      <WashBlob size={300} color={getPalette().orb} blur={30} position={{ top: -100, right: -70 }} style={right} />
+      <WashBlob size={260} color={getPalette().orbDeep} blur={38} position={{ top: 320, left: -90 }} style={left} />
     </View>
   );
 }

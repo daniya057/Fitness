@@ -21,18 +21,18 @@ export function NudgeBanner() {
         ackNudges().catch(() => {});
         router.replace("/workouts");
       }}
-      className="mb-3 rounded-[24px] px-5"
+      className="mb-3 rounded-[12px] px-5"
       style={{
         ...glassStyle({
-          borderRadius: 24,
-          backgroundColor: "rgba(125,255,179,0.16)",
+          borderRadius: 12,
+          backgroundColor: "rgba(216,155,92,0.16)",
         }),
         minHeight: 64,
         alignItems: "flex-start",
         paddingVertical: 16,
       }}
     >
-      <Text className="text-[16px] font-semibold text-white">{latest.fromName} позвал на тренировку</Text>
+      <Text className="text-[16px] font-semibold text-cream">{latest.fromName} позвал на тренировку</Text>
       <Text className="mt-1 text-[13px]" style={{ color: getPalette().accent }}>
         Открыть тренировки
       </Text>

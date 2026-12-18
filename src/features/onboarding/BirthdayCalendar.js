@@ -70,20 +70,20 @@ export function BirthdayCalendar({ value, onChange, glass = false }) {
   const age = ageFromBirthDate(value);
 
   return (
-    <View className={`rounded-[24px] px-4 py-4 ${glass ? "" : "bg-mint"}`} style={glass ? glassStyle({ borderRadius: 24 }) : undefined}>
+    <View className={`rounded-[12px] px-4 py-4 ${glass ? "" : "bg-mint"}`} style={glass ? glassStyle({ borderRadius: 12 }) : undefined}>
       <View className="mb-3 flex-row items-center justify-between">
         <Pressable onPress={() => shiftMonth(-1)} className="h-9 w-9 items-center justify-center">
           <ChevronLeft size={20} color={glass ? getPalette().ink : "#1A1A1A"} />
         </Pressable>
         <View className="flex-row items-center gap-2">
           <Pressable onPress={() => shiftYear(-1)}>
-            <Text className={`text-[13px] ${glass ? "text-white/55" : "text-mute"}`}>год −</Text>
+            <Text className={`text-[13px] ${glass ? "text-sage" : "text-mute"}`}>год −</Text>
           </Pressable>
-          <Text className={`text-[16px] font-semibold ${glass ? "text-white" : "text-ink"}`}>
+          <Text className={`text-[16px] font-semibold ${glass ? "text-cream" : "text-ink"}`}>
             {MONTHS[month]} {year}
           </Text>
           <Pressable onPress={() => shiftYear(1)}>
-            <Text className={`text-[13px] ${glass ? "text-white/55" : "text-mute"}`}>год +</Text>
+            <Text className={`text-[13px] ${glass ? "text-sage" : "text-mute"}`}>год +</Text>
           </Pressable>
         </View>
         <Pressable onPress={() => shiftMonth(1)} className="h-9 w-9 items-center justify-center">
@@ -92,7 +92,7 @@ export function BirthdayCalendar({ value, onChange, glass = false }) {
       </View>
       <View className="mb-2 flex-row">
         {WEEK.map((item) => (
-          <Text key={item} className={`flex-1 text-center text-[11px] ${glass ? "text-white/45" : "text-mute"}`}>
+          <Text key={item} className={`flex-1 text-center text-[11px] ${glass ? "text-sage/90" : "text-mute"}`}>
             {item}
           </Text>
         ))}
@@ -115,15 +115,15 @@ export function BirthdayCalendar({ value, onChange, glass = false }) {
               }}
             >
               {day ? (
-                <View className={`h-8 w-8 items-center justify-center rounded-full ${active ? "bg-accent" : ""}`}>
-                  <Text className={`text-[13px] ${active || glass ? "text-white" : "text-ink"}`}>{day}</Text>
+                <View className={`h-8 w-8 items-center justify-center rounded-[8px] ${active ? "bg-accent" : ""}`}>
+                  <Text className={`text-[13px] ${active || glass ? "text-cream" : "text-ink"}`}>{day}</Text>
                 </View>
               ) : null}
             </Pressable>
           );
         })}
       </View>
-      <Text className={`mt-3 text-center text-[14px] ${glass ? "text-white" : "text-ink"}`}>
+      <Text className={`mt-3 text-center text-[14px] ${glass ? "text-cream" : "text-ink"}`}>
         {age ? `Тебе ${age}` : "Выбери день рождения"}
       </Text>
     </View>

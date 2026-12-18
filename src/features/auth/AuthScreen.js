@@ -88,11 +88,11 @@ export default function AuthScreen() {
         contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="mt-8 rounded-[28px] px-6 py-8" style={glassStyle({ borderRadius: 28 })}>
+        <View className="mt-8 rounded-[12px] px-6 py-8" style={glassStyle({ borderRadius: 12 })}>
           <Text className="text-[12px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
             FITNESS
           </Text>
-          <Text className="mt-2 text-[28px] font-semibold text-white">{title}</Text>
+          <Text className="mt-2 text-[28px] font-semibold text-cream">{title}</Text>
         </View>
 
         <View className="mt-8">
@@ -123,12 +123,12 @@ export default function AuthScreen() {
             editable={!awaitingCode}
           />
           {mode === "reset" && !awaitingCode ? (
-            <Text className="mb-4 text-[13px] leading-5 text-white/45">
+            <Text className="mb-4 text-[13px] leading-5 text-sage/90">
               Код придёт на почту. Письмо может идти до минуты. Если не дойдёт — покажем код здесь.
             </Text>
           ) : null}
           {mode === "reset" && awaitingCode ? (
-            <Text className="mb-4 text-[13px] leading-5 text-white/45">
+            <Text className="mb-4 text-[13px] leading-5 text-sage/90">
               {code
                 ? "Код на 15 минут. Если письма нет — он уже в поле, можно сразу сменить пароль."
                 : "Если почта есть — код в письме, 15 минут. Письмо может идти до минуты."}
@@ -178,7 +178,7 @@ export default function AuthScreen() {
                 setAwaitingCode(false);
                 setMode("reset");
               }}
-              className="mb-4 self-start rounded-full px-1 py-3"
+              className="mb-4 self-start rounded-[8px] px-1 py-3"
               hitSlop={8}
             >
               <Text className="text-[15px] font-medium" style={{ color: getPalette().accent }}>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { GhostButton, PrimaryButton } from "../../ui/kit";
 import { glassStyle } from "../../ui/Glass";
+import { getPalette, MONO } from "../../ui/theme";
 import { useAuth } from "../auth/AuthContext";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { DaysPicker } from "./DaysPicker";
@@ -46,10 +47,10 @@ export function PlanTuneCard() {
   const skip = () => save({ place: "home", timeBudget: "60" }, DEFAULT_TRAIN_DAYS);
 
   return (
-    <View className="mb-5 rounded-[24px] px-5 py-5" style={glassStyle({ borderRadius: 24 })}>
-      <Text className="text-[11px] font-medium tracking-[1px] text-white/55">ПЛАН</Text>
-      <Text className="mt-1 text-[18px] font-semibold text-white">Подстроим план</Text>
-      <Text className="mt-1 text-[13px] leading-5 text-white/55">
+    <View className="mb-5 rounded-[12px] px-5 py-5" style={glassStyle({ borderRadius: 12 })}>
+      <Text className="text-[10px] font-semibold" style={{ fontFamily: MONO, letterSpacing: 1.4, color: getPalette().accent }}>ПЛАН</Text>
+      <Text className="mt-1 text-[18px] font-semibold text-cream">Подстроим план</Text>
+      <Text className="mt-1 text-[13px] leading-5 text-sage">
         Можно позже. Пропуск — дома, час, пн · ср · пт. Разминку можно начать сразу.
       </Text>
       {open ? (

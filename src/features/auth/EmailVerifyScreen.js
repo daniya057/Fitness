@@ -64,12 +64,12 @@ export default function EmailVerifyScreen() {
         contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="mt-8 rounded-[28px] px-6 py-8" style={glassStyle({ borderRadius: 28 })}>
+        <View className="mt-8 rounded-[12px] px-6 py-8" style={glassStyle({ borderRadius: 12 })}>
           <Text className="text-[12px] font-medium tracking-[1.2px]" style={{ color: getPalette().accent }}>
             FITNESS
           </Text>
-          <Text className="mt-2 text-[28px] font-semibold text-white">Почта</Text>
-          <Text className="mt-3 text-[14px] leading-5 text-white/55">
+          <Text className="mt-2 text-[28px] font-semibold text-cream">Почта</Text>
+          <Text className="mt-3 text-[14px] leading-5 text-sage">
             {emailCode
               ? `Письмо на ${user?.email} не дошло. Код: ${emailCode}`
               : `Код ушёл на ${user?.email}`}
@@ -89,7 +89,7 @@ export default function EmailVerifyScreen() {
             inputName="fitness-verify-code"
             maxLength={6}
           />
-          {hint ? <Text className="mb-4 text-[14px] text-white/55">{hint}</Text> : null}
+          {hint ? <Text className="mb-4 text-[14px] text-sage">{hint}</Text> : null}
           {error ? <Text className="mb-4 text-[14px] font-medium text-accent">{error}</Text> : null}
           <PrimaryButton label="Подтвердить" onPress={submit} busy={busy} />
           <View className="mt-4">

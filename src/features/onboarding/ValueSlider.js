@@ -48,23 +48,23 @@ export function ValueSlider({ label, value, min, max, step, unit, onChange, bare
     <View className={bare ? "" : "mb-6"}>
       {bare ? null : (
         <View className="mb-2 flex-row items-end justify-between">
-          <Text className={`text-[13px] font-medium ${glass ? "text-white/55" : "text-mute"}`}>{label}</Text>
-          <Text className={`text-[22px] font-semibold ${glass ? "text-white" : "text-ink"}`}>
-            {pretty} <Text className={`text-[13px] font-normal ${glass ? "text-white/55" : "text-mute"}`}>{unit}</Text>
+          <Text className={`text-[13px] font-medium ${glass ? "text-sage" : "text-mute"}`}>{label}</Text>
+          <Text className={`text-[22px] font-semibold ${glass ? "text-cream" : "text-ink"}`}>
+            {pretty} <Text className={`text-[13px] font-normal ${glass ? "text-sage" : "text-mute"}`}>{unit}</Text>
           </Text>
         </View>
       )}
       <View className="h-10 justify-center" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <View
           pointerEvents="none"
-          className={`h-[8px] overflow-hidden rounded-full ${glass ? "" : "bg-card"}`}
-          style={glass ? { backgroundColor: "rgba(255,255,255,0.12)" } : undefined}
+          className={`h-[8px] overflow-hidden rounded-[8px] ${glass ? "" : "bg-card"}`}
+          style={glass ? { backgroundColor: "rgba(237,231,214,0.12)" } : undefined}
         >
-          <View className="h-full rounded-full bg-accent" style={{ width: `${ratio * 100}%`, backgroundColor: glass ? getPalette().bar : undefined }} />
+          <View className="h-full rounded-[8px] bg-accent" style={{ width: `${ratio * 100}%`, backgroundColor: glass ? getPalette().bar : undefined }} />
         </View>
         <View
           pointerEvents="none"
-          className={`absolute h-6 w-6 rounded-full border-2 border-accent ${glass ? "" : "bg-canvas"}`}
+          className={`absolute h-6 w-6 rounded-[8px] border-2 border-accent ${glass ? "" : "bg-canvas"}`}
           style={{ left: Math.max(0, ratio * width - 12), backgroundColor: glass ? getPalette().bg : undefined, borderColor: glass ? getPalette().bar : undefined }}
         />
         {/* Прозрачный слой поверх: координаты касания всегда считаются от всего ползунка. */}

@@ -5,7 +5,7 @@ import { glassStyle } from "../../ui/Glass";
 import { ACCENT_INK } from "../../ui/layout";
 import { getPalette } from "../../ui/theme";
 
-export function choiceSurface(on, { fill = false, radius = 22 } = {}) {
+export function choiceSurface(on, { fill = false, radius = 10 } = {}) {
   if (on) {
     return {
       backgroundColor: getPalette().accent,
@@ -15,16 +15,16 @@ export function choiceSurface(on, { fill = false, radius = 22 } = {}) {
   return glassStyle({
     variant: fill ? "fill" : undefined,
     borderRadius: radius,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(237,231,214,0.08)",
   });
 }
 
 export function choiceTitleStyle(on) {
-  return { color: on ? ACCENT_INK : "#F2FAF6" };
+  return { color: on ? ACCENT_INK : "#EDE7D6" };
 }
 
 export function choiceHintStyle(on) {
-  return { color: on ? "rgba(16,32,26,0.58)" : "rgba(242,250,246,0.5)" };
+  return { color: on ? "rgba(26,23,16,0.62)" : "rgba(154,163,142,0.9)" };
 }
 
 export function ChoiceGrid({ label, options, value, values, onChange, multi = false, columns = 1, fill = false }) {
@@ -55,8 +55,8 @@ export function ChoiceGrid({ label, options, value, values, onChange, multi = fa
             <Pressable
               key={item.id}
               onPress={() => toggle(item.id)}
-              className={`mb-3 rounded-[22px] px-4 py-4 ${columns === 2 ? "w-[48%]" : "w-full"}`}
-              style={choiceSurface(on, { fill, radius: 22 })}
+              className={`mb-3 rounded-[10px] px-4 py-4 ${columns === 2 ? "w-[48%]" : "w-full"}`}
+              style={choiceSurface(on, { fill, radius: 10 })}
             >
               <Text className="text-[16px] font-semibold" style={choiceTitleStyle(on)}>
                 {item.title}
@@ -100,9 +100,9 @@ export function ChoiceRow({ options, value, values, onChange, multi = false, fil
           <Pressable
             key={item.id}
             onPress={() => toggle(item.id)}
-            className="rounded-full px-3"
+            className="rounded-[8px] px-3"
             style={{
-              ...choiceSurface(on, { fill, radius: 999 }),
+              ...choiceSurface(on, { fill, radius: 8 }),
               minHeight: 44,
               justifyContent: "center",
               paddingHorizontal: 14,

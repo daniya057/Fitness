@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 390px; height: 844px; overflow: hidden; background: #070A14;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; color: #F4F6FF;
+  }
+  .phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: #090D1B; }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(300px 260px at 12% 2%, rgba(198,255,61,.22), transparent 68%),
+      radial-gradient(320px 320px at 96% 34%, rgba(56,232,255,.20), transparent 70%),
+      radial-gradient(420px 380px at 40% 110%, rgba(124,92,255,.28), transparent 70%),
+      linear-gradient(180deg, #0B1020 0%, #070A14 100%);
+  }
+  .bg::before {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 55%);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 55%);
+  }
+  .statusbar { position: relative; height: 44px; padding: 13px 24px 0; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: #fff; }
+  .sb-icons { display: flex; align-items: center; gap: 6px; }
+  .content { position: relative; padding: 6px 18px 0; }
+  .header { display: flex; align-items: center; justify-content: space-between; }
+  .eyebrow { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.8px; color: #C6FF3D; }
+  .header h1 { margin: 3px 0 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -.5px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #C6FF3D;
+    background: #10162E; border: 2px solid rgba(198,255,61,.55);
+    box-shadow: 0 0 18px rgba(198,255,61,.28), inset 0 0 12px rgba(198,255,61,.10);
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(22,29,58,.92), rgba(13,18,38,.94));
+    border: 1px solid rgba(198,255,61,.20);
+    box-shadow: 0 16px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .hero { position: relative; margin-top: 14px; border-radius: 24px; padding: 16px 18px 15px; text-align: center; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #C6FF3D 20%, #38E8FF 55%, #9B7BFF 80%, transparent);
+  }
+  .hero::after {
+    content: ""; position: absolute; width: 220px; height: 220px; right: -90px; top: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,232,255,.22), transparent 65%);
+  }
+  .ring {
+    position: relative; width: 138px; height: 138px; margin: 2px auto 0; border-radius: 50%; padding: 6px;
+    background: conic-gradient(from 205deg, #C6FF3D 0deg, #38E8FF 150deg, #9B7BFF 250deg, #C6FF3D 360deg);
+    box-shadow: 0 0 34px rgba(198,255,61,.30), 0 0 54px rgba(56,232,255,.18);
+  }
+  .ring-in {
+    width: 100%; height: 100%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 32%, #151D3C, #090D1B 74%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .big { font-size: 66px; line-height: 62px; font-weight: 800; letter-spacing: -2px; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(198,255,61,.25); }
+  .ring-in small { margin-top: 2px; font-size: 11px; font-weight: 800; letter-spacing: 2.2px; color: #C6FF3D; text-transform: uppercase; }
+  .shield-pill {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 6px 13px; border-radius: 10px;
+    background: rgba(56,232,255,.09); border: 1px solid rgba(56,232,255,.45); color: #B9F4FF; font-size: 12.5px; font-weight: 800; letter-spacing: .4px;
+    box-shadow: 0 0 16px rgba(56,232,255,.14);
+  }
+  .caption { margin-top: 9px; font-size: 12.5px; line-height: 17px; color: rgba(244,246,255,.58); }
+  .today { margin-top: 12px; border-radius: 20px; padding: 14px 15px 15px; border-color: rgba(56,232,255,.22); }
+  .today .label { font-size: 10px; font-weight: 800; letter-spacing: 1.8px; color: #38E8FF; }
+  .today h2 { margin: 4px 0 0; font-size: 17.5px; font-weight: 800; letter-spacing: -.1px; }
+  .today p { margin: 3px 0 0; font-size: 12.5px; line-height: 17px; color: rgba(244,246,255,.56); }
+  .cta {
+    margin-top: 11px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(180deg, #DBFF66 0%, #A9F000 100%); color: #0A1206; font-size: 15px; font-weight: 800;
+    box-shadow: 0 10px 26px rgba(198,255,61,.28), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .tasks { margin-top: 12px; border-radius: 20px; padding: 13px 15px 10px; border-color: rgba(124,92,255,.30); }
+  .tasks-head { display: flex; align-items: center; justify-content: space-between; }
+  .tasks-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .counter { padding: 2px 9px; border-radius: 8px; background: rgba(198,255,61,.12); border: 1px solid rgba(198,255,61,.38); color: #C6FF3D; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .segments { display: flex; gap: 5px; margin-top: 10px; }
+  .segments i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.10); transform: skewX(-18deg); }
+  .row { display: flex; align-items: center; gap: 11px; padding: 7px 0; }
+  .row + .row { border-top: 1px solid rgba(255,255,255,.06); }
+  .check {
+    width: 30px; height: 30px; border-radius: 9px; flex: none; border: 2px solid rgba(198,255,61,.50);
+    display: flex; align-items: center; justify-content: center; color: transparent; background: rgba(198,255,61,.05);
+  }
+  .row strong { display: block; font-size: 14px; font-weight: 700; }
+  .row small { display: block; margin-top: 1px; font-size: 11.5px; color: rgba(244,246,255,.48); }
+  .nav {
+    position: absolute; left: 12px; right: 12px; bottom: 22px; height: 64px; border-radius: 20px; padding: 5px 6px;
+    display: flex; align-items: center;
+    background: rgba(12,17,36,.92); border: 1px solid rgba(198,255,61,.24);
+    box-shadow: 0 18px 38px rgba(0,0,0,.55), 0 0 24px rgba(198,255,61,.08), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .tab { flex: 1; height: 52px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(244,246,255,.44); }
+  .tab span { font-size: 10px; font-weight: 800; line-height: 12px; }
+  .tab.active { color: #0A1206; background: linear-gradient(180deg, #DBFF66, #A9F000); box-shadow: 0 6px 18px rgba(198,255,61,.38); }
+  .home-bar { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.5); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="bg"></div>
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sb-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.5a9.5 9.5 0 0 1 13 0"/><path d="M4.2 7.2a5.8 5.8 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.1" fill="#fff" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" stroke="rgba(255,255,255,.5)"/><rect x="2" y="2" width="15.5" height="8" rx="2" fill="#fff"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="rgba(255,255,255,.5)"/></svg>
+    </span>
+  </div>
+
+  <div class="content">
+    <div class="header">
+      <div>
+        <div class="eyebrow">
+          <svg width="11" height="13" viewBox="0 0 24 24" fill="#C6FF3D"><path d="M12 2s6 5 6 11a6 6 0 0 1-12 0c0-2 .8-3.7 2-5.2.4 1.5 1.3 2.3 2.5 2.4C11 7.6 11 4.4 12 2z"/></svg>
+          АРЕНА · УРОВЕНЬ 3
+        </div>
+        <h1>Дней подряд</h1>
+      </div>
+      <div class="avatar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.5-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+      </div>
+    </div>
+
+    <div class="hero card">
+      <div class="ring">
+        <div class="ring-in">
+          <div class="big">3</div>
+          <small>дня</small>
+        </div>
+      </div>
+      <div class="shield-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38E8FF" stroke-width="2" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/></svg>
+        1 ЩИТ
+      </div>
+      <div class="caption">Закрой сегодня — будет 4. Щит спасёт, если день выпадет.</div>
+    </div>
+
+    <div class="today card">
+      <div class="label">СЕГОДНЯ</div>
+      <h2>Утренняя разминка</h2>
+      <p>5 минут · считается серией, даже в день отдыха</p>
+      <div class="cta">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        Начать разминку
+      </div>
+    </div>
+
+    <div class="tasks card">
+      <div class="tasks-head">
+        <h3>Задания дня</h3>
+        <span class="counter">0 / 3</span>
+      </div>
+      <div class="segments"><i></i><i></i><i></i></div>
+      <div class="row">
+        <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <div><strong>Утренняя разминка</strong><small>1 минута · разогрев</small></div>
+      </div>
+      <div class="row">
+        <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <div><strong>10 приседаний</strong><small>30 секунд · без инвентаря</small></div>
+      </div>
+      <div class="row">
+        <div class="check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <div><strong>Стакан воды</strong><small>Отметь, и день станет ближе</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="tab active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>Главная</span>
+    </div>
+    <div class="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+    </div>
+    <div class="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.3"/><path d="M16 15.2c2.6.3 4.5 2 4.5 4.8"/></svg>
+    </div>
+    <div class="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 2.5-2.5 6-2.5 9H17V3zM17 12v9"/></svg>
+    </div>
+    <div class="tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.5-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+    </div>
+  </div>
+  <div class="home-bar"></div>
+</div>
+</body>
+</html>
