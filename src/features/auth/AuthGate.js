@@ -46,11 +46,13 @@ export function AuthGate({ children }) {
     return <AuthScreen />;
   }
 
-  if (!user.onboardingDone) {
+  if (user.onboardingDone === false) {
     return <OnboardingScreen />;
   }
 
-  if (!user.quizDone) {
+  const quizDone =
+    user.quizDone !== false || (user.onboardingDone === true && user.quiz && typeof user.quiz === "object");
+  if (!quizDone) {
     return <OnboardingScreen extra />;
   }
 

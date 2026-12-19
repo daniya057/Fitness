@@ -1561,7 +1561,7 @@ function publicUser(record) {
     incomingNudges: unreadNudges(record, usersById(listUsers())),
     customSessions: Array.isArray(record.customSessions) ? record.customSessions : [],
     gymLoads: record.gymLoads && typeof record.gymLoads === "object" && !Array.isArray(record.gymLoads) ? record.gymLoads : {},
-    quizDone: Boolean(record.quizDone),
+    quizDone: Boolean(record.quizDone || (record.onboardingDone && record.quiz && typeof record.quiz === "object")),
     inviteHidden: Boolean(record.inviteHidden),
     quiz: record.quiz || null,
     checkins: Array.isArray(record.checkins) ? record.checkins : [],
@@ -2471,7 +2471,7 @@ const server = http.createServer(async (req, res) => {
         send(res, 401, { error: "Нужно войти" });
         return;
       }
-      const result = await recognizeFoodPhoto(body.image);
+      const result = await recognizeFoodPhoto(body.image, { description: body.description });
       if (result.error) {
         send(res, result.status || 502, { error: result.message, code: result.error });
         return;

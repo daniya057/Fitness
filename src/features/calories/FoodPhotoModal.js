@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Image as RNImage, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { Camera, Minus, Plus, Sparkles, Upload, X } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Image as RNImage, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { Camera, Minus, Plus, Sparkles, Upload, Wand2, X } from "lucide-react-native";
 import { useBackClose } from "../../lib/back";
 import { GhostButton, PrimaryButton } from "../../ui/kit";
 import { SoftPress } from "../../ui/SoftPress";
@@ -16,26 +16,81 @@ function friendlyError(error) {
   if (error?.code === "no_key" || error?.status === 503 || /GEMINI/i.test(message)) {
     return "Фото-разбор пока не подключён на сервере. Он бесплатный, но нужен ключ GEMINI_API_KEY в keys/.env. А пока можно найти еду по названию или сканером.";
   }
+  if (error?.code === "quota" || error?.status === 429) {
+    return message || "Бесплатный лимит распознавания на сегодня исчерпан. Попробуй позже или найди еду вручную.";
+  }
   return message || "Не получилось распознать. Попробуй ещё раз или впиши названием.";
+}
+
+function GramsInput({ value, onChange }) {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const apply = (raw) => {
+    const digits = String(raw).replace(/\D/g, "").slice(0, 4);
+    setDraft(digits);
+    if (!digits) {
+      return;
+    }
+    const next = Math.max(1, Math.min(3000, Number(digits)));
+    if (next !== value) {
+      onChange(next);
+    }
+  };
+
+  return (
+    <TextInput
+      value={draft}
+      onChangeText={apply}
+      onBlur={() => {
+        if (!draft || Number(draft) < 1) {
+          setDraft(String(value));
+        } else {
+          const clamped = Math.max(1, Math.min(3000, Number(draft)));
+          setDraft(String(clamped));
+          if (clamped !== value) {
+            onChange(clamped);
+          }
+        }
+      }}
+      keyboardType="number-pad"
+      selectTextOnFocus
+      className="text-center text-[17px] font-semibold tabular-nums text-cream"
+      style={{
+        width: 52,
+        paddingVertical: 0,
+        borderBottomWidth: 1,
+        borderBottomColor: "rgba(216,155,92,0.45)",
+      }}
+    />
+  );
 }
 
 function Stepper({ value, onChange }) {
   return (
-    <View className="flex-row items-center" style={{ gap: 8 }}>
+    <View className="flex-row items-center" style={{ gap: 6 }}>
       <SoftPress
         onPress={() => onChange(Math.max(10, value - 10))}
         className="items-center justify-center rounded-[9px]"
         style={{ width: 38, height: 38, ...glassStyle({ variant: "fill", borderRadius: 9 }) }}
         sheen={false}
+        accessibilityLabel="Меньше порция"
       >
         <Minus size={16} color={getPalette().ink} strokeWidth={2} />
       </SoftPress>
-      <Text className="min-w-[58px] text-center text-[16px] font-semibold text-cream">{value} г</Text>
+      <View className="flex-row items-baseline">
+        <GramsInput value={value} onChange={onChange} />
+        <Text className="ml-1 text-[13px] text-sage">г</Text>
+      </View>
       <SoftPress
         onPress={() => onChange(Math.min(3000, value + 10))}
         className="items-center justify-center rounded-[9px]"
         style={{ width: 38, height: 38, ...glassStyle({ variant: "fill", borderRadius: 9 }) }}
         sheen={false}
+        accessibilityLabel="Больше порция"
       >
         <Plus size={16} color={getPalette().ink} strokeWidth={2} />
       </SoftPress>
@@ -46,6 +101,8 @@ function Stepper({ value, onChange }) {
 export function FoodPhotoModal({ onClose, onPick }) {
   const { token } = useAuth();
   const [photo, setPhoto] = useState(null);
+  const [description, setDescription] = useState("");
+  const [descFocused, setDescFocused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
@@ -54,19 +111,22 @@ export function FoodPhotoModal({ onClose, onPick }) {
 
   useBackClose(onClose);
 
-  const analyze = async (dataUrl) => {
+  const analyze = async (dataUrl = photo?.data, text = description) => {
+    if (!dataUrl || busy) {
+      return;
+    }
     setBusy(true);
     setError("");
     setItems([]);
     setNote("");
     setAnalyzed(false);
     try {
-      const result = await recognizeFoodPhoto(dataUrl, token);
+      const result = await recognizeFoodPhoto(dataUrl, token, text);
       const next = Array.isArray(result.items)
         ? result.items.map((item, index) => ({
             ...item,
             key: `${index}-${item.name}`,
-            editGrams: Math.max(10, Math.round(Number(item.grams) || 100)),
+            editGrams: Math.max(1, Math.round(Number(item.grams) || 100)),
           }))
         : [];
       setItems(next);
@@ -87,7 +147,9 @@ export function FoodPhotoModal({ onClose, onPick }) {
         return;
       }
       setPhoto(picked);
-      await analyze(picked.data);
+      setItems([]);
+      setNote("");
+      setAnalyzed(false);
     } catch (err) {
       setError(err.message || "Фото не выбралось");
     }
@@ -114,6 +176,7 @@ export function FoodPhotoModal({ onClose, onPick }) {
       >
         <ScrollView
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, paddingTop: 20 }}
         >
           <View className="flex-row items-start justify-between">
@@ -123,7 +186,7 @@ export function FoodPhotoModal({ onClose, onPick }) {
               </Text>
               <Text className="mt-1 text-[22px] font-semibold text-cream">Что на тарелке?</Text>
               <Text className="mt-1.5 text-[13.5px] leading-[18px] text-sage">
-                Сними еду — оценим порцию и КБЖУ. Это ориентир, а не диагноз: вес можно поправить.
+                Сними еду — оценим вес порции и КБЖУ. Опиши блюдо словами, если хочешь точнее: состав, количество, граммы.
               </Text>
             </View>
             <SoftPress
@@ -131,6 +194,7 @@ export function FoodPhotoModal({ onClose, onPick }) {
               className="items-center justify-center rounded-[11px]"
               style={{ width: 40, height: 40, ...glassStyle({ variant: "fill", borderRadius: 11 }) }}
               sheen={false}
+              accessibilityLabel="Закрыть"
             >
               <X size={18} color={getPalette().ink} strokeWidth={2} />
             </SoftPress>
@@ -157,22 +221,6 @@ export function FoodPhotoModal({ onClose, onPick }) {
             </View>
           )}
 
-          {busy ? (
-            <View className="mt-4 rounded-[11px] px-4 py-3" style={glassStyle({ variant: "fill", borderRadius: 11 })}>
-              <Text className="text-[14px] font-medium" style={{ color: getPalette().accent }}>
-                Смотрим, что на фото…
-              </Text>
-            </View>
-          ) : null}
-
-          {error ? (
-            <View className="mt-4 rounded-[11px] px-4 py-3" style={{ backgroundColor: "rgba(201,123,90,0.12)", borderWidth: 1, borderColor: "rgba(201,123,90,0.35)" }}>
-              <Text className="text-[13.5px] leading-[18px]" style={{ color: "#E8B49A" }}>
-                {error}
-              </Text>
-            </View>
-          ) : null}
-
           {!photo ? (
             <View className="mt-4">
               <PrimaryButton label="Выбрать фото" onPress={() => choose("library")} busy={busy} />
@@ -187,11 +235,75 @@ export function FoodPhotoModal({ onClose, onPick }) {
             </View>
           ) : (
             <View className="mt-4">
+              <Text className="mb-2 text-[13px] font-medium text-sage">
+                Что это? <Text style={{ color: "rgba(179,188,165,0.65)" }}>необязательно</Text>
+              </Text>
+              <TextInput
+                value={description}
+                onChangeText={setDescription}
+                onFocus={() => setDescFocused(true)}
+                onBlur={() => setDescFocused(false)}
+                placeholder="Например: гречка с куриной грудкой, большая тарелка, 250 г"
+                placeholderTextColor="rgba(179,188,165,0.6)"
+                selectionColor={getPalette().accent}
+                multiline
+                maxLength={300}
+                className="rounded-[11px] px-4 py-3 text-[15px] leading-5 text-cream"
+                style={{
+                  ...glassStyle({ variant: "fill", borderRadius: 11 }),
+                  borderWidth: 1,
+                  borderColor: descFocused ? "rgba(216,155,92,0.62)" : "transparent",
+                  outlineStyle: "none",
+                  minHeight: 74,
+                  textAlignVertical: "top",
+                }}
+              />
+              <Text className="mt-1.5 text-[12px] leading-4 text-sage">
+                Напиши состав, количество штук или вес в граммах — модель использует это для оценки порции. Потом граммы
+                всё равно можно поправить.
+              </Text>
+
+              <View className="mt-3">
+                <PrimaryButton
+                  label={analyzed ? "Пересчитать с описанием" : "Распознать"}
+                  onPress={() => analyze()}
+                  busy={busy}
+                />
+              </View>
+
+              {busy ? (
+                <View className="mt-3 rounded-[11px] px-4 py-3" style={glassStyle({ variant: "fill", borderRadius: 11 })}>
+                  <Text className="text-[14px] font-medium" style={{ color: getPalette().accent }}>
+                    Смотрим, что на фото, и оцениваем вес…
+                  </Text>
+                </View>
+              ) : null}
+
+              {error ? (
+                <View
+                  className="mt-3 rounded-[11px] px-4 py-3"
+                  style={{
+                    backgroundColor: "rgba(201,123,90,0.12)",
+                    borderWidth: 1,
+                    borderColor: "rgba(201,123,90,0.35)",
+                  }}
+                >
+                  <Text className="text-[13.5px] leading-[18px]" style={{ color: "#E8B49A" }}>
+                    {error}
+                  </Text>
+                </View>
+              ) : null}
+
               {analyzed ? (
-                <>
+                <View className="mt-4">
                   {items.length ? (
                     <>
-                      <Text className="mb-2 text-[13px] font-medium tracking-[1px] text-sage">НАШЛИ НА ФОТО</Text>
+                      <View className="mb-2 flex-row items-center">
+                        <Wand2 size={14} color={getPalette().accent} strokeWidth={2} />
+                        <Text className="ml-1.5 text-[12px] font-semibold tracking-[1px] text-sage">
+                          НАШЛИ НА ФОТО · ПРОВЕРЬ ВЕС
+                        </Text>
+                      </View>
                       {items.map((item, index) => {
                         const scale = item.editGrams / Math.max(1, Number(item.grams) || 1);
                         const kcal = Math.round((Number(item.kcal) || 0) * scale);
@@ -224,10 +336,13 @@ export function FoodPhotoModal({ onClose, onPick }) {
                                 style={{ minHeight: 40, backgroundColor: getPalette().accent }}
                               >
                                 <Text className="text-[14px] font-semibold" style={{ color: getPalette().onAccent }}>
-                                  Выбрать
+                                  В дневник
                                 </Text>
                               </SoftPress>
                             </View>
+                            <Text className="mt-2 text-[12px] text-sage">
+                              Модель оценила {Math.round(Number(item.grams) || 0)} г — поправь, если знаешь точнее.
+                            </Text>
                           </View>
                         );
                       })}
@@ -240,8 +355,9 @@ export function FoodPhotoModal({ onClose, onPick }) {
                   {items.length && note ? (
                     <Text className="mt-1 text-[12.5px] leading-4 text-sage">{note}</Text>
                   ) : null}
-                </>
+                </View>
               ) : null}
+
               <View className="mt-3 flex-row" style={{ gap: 10 }}>
                 <SoftPress
                   onPress={() => choose("library")}
@@ -266,11 +382,6 @@ export function FoodPhotoModal({ onClose, onPick }) {
                   </SoftPress>
                 ) : null}
               </View>
-              {error ? (
-                <View className="mt-3">
-                  <PrimaryButton label="Попробовать снова" onPress={() => analyze(photo.data)} busy={busy} />
-                </View>
-              ) : null}
             </View>
           )}
         </ScrollView>

@@ -51,11 +51,11 @@ export async function pickFoodPhoto(source = "library") {
   return { data, uri: asset.uri || data };
 }
 
-export async function recognizeFoodPhoto(data, token) {
+export async function recognizeFoodPhoto(data, token, description = "") {
   return api("/foods/photo", {
     method: "POST",
     token,
-    body: { image: data },
+    body: { image: data, description: String(description || "").trim().slice(0, 300) },
     timeoutMs: 50000,
   });
 }

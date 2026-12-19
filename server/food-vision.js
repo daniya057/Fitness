@@ -9,17 +9,64 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 const DATA_URL_RE = /^data:(image\/(?:jpeg|jpg|png|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i;
 
-const PROMPT = [
-  "Ты оцениваешь еду на фотографии для дневника калорий.",
-  "Верни строго JSON без пояснений вокруг:",
-  '{"items":[{"name":"название блюда по-русски","grams":число,"kcal":число,"protein":число,"fat":число,"carbs":число,"confidence":число от 0 до 1}],"note":"короткая оговорка"}',
-  "Правила:",
-  "- items — только видимая еда и напитки, до 6 позиций; если на фото нет еды, items пустой, а в note напиши, что не видно еды.",
-  "- grams — оценка веса именно этой порции на фото, а kcal/protein/fat/carbs — КБЖУ на эту порцию, не на 100 г.",
-  "- Если видна упаковка с таблицей КБЖУ, используй её. Если блюдо сложное (суп, салат, гарнир), оцени состав и вес.",
-  "- confidence — насколько уверен в оценке: 0.9 для простых продуктов, 0.4-0.6 для сложных блюд.",
-  "- note — одна фраза: «оценка по фото, проверь порцию» или важное уточнение; без медицинских советов.",
-].join("\n");
+const MAX_DESCRIPTION_CHARS = 300;
+
+function cleanDescription(value) {
+  return String(value || "")
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_DESCRIPTION_CHARS);
+}
+
+function buildPrompt(description) {
+  const userNote = cleanDescription(description);
+  return [
+    "Ты оцениваешь еду на фотографии для дневника калорий. Точность веса порции важнее всего.",
+    "Верни строго JSON без пояснений вокруг:",
+    '{"items":[{"name":"название блюда по-русски","grams":число,"kcal":число,"protein":число,"fat":число,"carbs":число,"confidence":число от 0 до 1}],"note":"короткая оговорка"}',
+    "Описание от пользователя (доверяй ему: состав, количество, вес, размер тарелки):",
+    userNote ? `«${userNote}»` : "пользователь описание не дал — ориентируйся только на фото.",
+    "Правила:",
+    "- items — только видимая еда и напитки, до 6 позиций; если на фото нет еды, items пустой, а в note напиши, что не видно еды.",
+    "- Сначала мысленно определи масштаб по предметам на фото: столовая тарелка ~26–28 см, чайная ложка ~5 г, столовая ~15–20 г, ладонь ~100–150 г мяса/рыбы, кулак ~150–200 г гарнира, стакан 250 мл, бутылка 500 мл, упаковка — по этикетке.",
+    "- grams — вес съедобной части именно этой порции (без костей, посуды и упаковки). Не занижай и не завышай:",
+    "  • полноценная тарелка с гарниром и белком обычно 350–650 г суммарно;",
+    "  • гарнир (гречка, рис, макароны, картофель) 150–250 г; мясо/рыба/котлета 120–220 г;",
+    "  • суп/борщ 300–400 г; салат 150–250 г; выпечка 80–180 г; один фрукт 120–200 г;",
+    "  • напиток 200–500 мл (считай 1 мл ≈ 1 г); яйцо ~50–60 г за штуку.",
+    "- Если в описании указан вес, количество штук, «половина», «большая порция» — обязательно используй это как основу для grams (количество × вес одной штуки).",
+    "- Если видна упаковка с таблицей КБЖУ, возьми КБЖУ с этикетки. Для сложных блюд разбей мысленно на ингредиенты и посчитай КБЖУ на получившийся вес.",
+    "- kcal/protein/fat/carbs — на всю порцию grams, не на 100 г. Проверь: 4×белки + 9×жиры + 4×углеводы ≈ kcal (±15%).",
+    "- confidence — насколько уверен в оценке веса и состава: 0.85–0.95 для простых продуктов и упаковок с этикеткой, 0.5–0.75 для сложных блюд, 0.3–0.5 если масштаб или состав непонятны.",
+    "- note — одна короткая фраза про оценку (например: «оценка по фото, проверь порцию»); без медицинских советов.",
+  ].join("\n");
+}
+
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    items: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          grams: { type: "NUMBER" },
+          kcal: { type: "NUMBER" },
+          protein: { type: "NUMBER" },
+          fat: { type: "NUMBER" },
+          carbs: { type: "NUMBER" },
+          confidence: { type: "NUMBER" },
+        },
+        required: ["name", "grams", "kcal", "protein", "fat", "carbs", "confidence"],
+      },
+    },
+    note: { type: "STRING" },
+  },
+  required: ["items", "note"],
+};
+
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -125,7 +172,7 @@ function sanitizeVisionResult(raw) {
   return { items, note };
 }
 
-async function recognizeFoodPhoto(image, fetchImpl = fetch) {
+async function recognizeFoodPhoto(image, { description = "", fetchImpl = fetch } = {}) {
   const parsed = parseImageDataUrl(image);
   if (parsed.error) {
     return parsed;
@@ -155,15 +202,16 @@ async function recognizeFoodPhoto(image, fetchImpl = fetch) {
           {
             role: "user",
             parts: [
-              { text: PROMPT },
+              { text: buildPrompt(description) },
               { inlineData: { mimeType: parsed.mimeType, data: parsed.data } },
             ],
           },
         ],
         generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 1024,
+          temperature: 0.15,
+          maxOutputTokens: 1400,
           responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA,
         },
       }),
       signal: controller?.signal,
@@ -215,6 +263,8 @@ async function recognizeFoodPhoto(image, fetchImpl = fetch) {
 
 module.exports = {
   parseImageDataUrl,
+  buildPrompt,
+  cleanDescription,
   extractJson,
   sanitizeVisionResult,
   recognizeFoodPhoto,
