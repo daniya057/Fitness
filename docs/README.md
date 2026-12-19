@@ -31,7 +31,8 @@
 |---|---|
 | [mechanics/streaks.md](mechanics/streaks.md) | Прощающая серия, щиты |
 | [mechanics/fuel.md](mechanics/fuel.md) | Дневник на вкладке Калории |
-| [mechanics/checkins.md](mechanics/checkins.md) | Опросники, план недели, питание |
+| [mechanics/checkins.md](mechanics/checkins.md) | Опросники, план недели, авторегуляция, питание |
+| [mechanics/progress.md](mechanics/progress.md) | Прогресс: вес, рекорды, история, регулярность |
 | [mechanics/quick-start.md](mechanics/quick-start.md) | 10 секунд, «Засчитать разминку» |
 | [mechanics/daily.md](mechanics/daily.md) | Ежедневные челленджи |
 | [mechanics/avatar.md](mechanics/avatar.md) | Аватар и бейджи |

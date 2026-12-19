@@ -2,7 +2,17 @@ import { Text, View } from "react-native";
 import { glassStyle } from "../../ui/Glass";
 import { getPalette } from "../../ui/theme";
 import { FOCUS_LABELS } from "../onboarding/quiz";
-import { dayLoad, loadLabel, macroTargets, nutrientHints, quizOf, todayCheckin, todayPlanItem, weekPlan } from "./recommend";
+import {
+  adaptation,
+  dayLoad,
+  loadLabel,
+  macroTargets,
+  nutrientHints,
+  quizOf,
+  todayCheckin,
+  todayPlanItem,
+  weekPlan,
+} from "./recommend";
 import { WeekPlan } from "./WeekPlan";
 
 export function AdviceView({ user, onOpen }) {
@@ -12,6 +22,7 @@ export function AdviceView({ user, onOpen }) {
   const plan = weekPlan(user);
   const today = todayPlanItem(user);
   const load = loadLabel(dayLoad(todayCheckin(user)));
+  const adapt = adaptation(user);
 
   return (
     <View>
@@ -24,6 +35,11 @@ export function AdviceView({ user, onOpen }) {
           </Text>
         ) : null}
         {today?.reason ? <Text className="mt-2 text-[14px] leading-5 text-sage">{today.reason}</Text> : null}
+        {adapt.mode !== "normal" && adapt.reason && adapt.reason !== today?.reason ? (
+          <Text className="mt-2 text-[14px] leading-5" style={{ color: getPalette().accent }}>
+            Авторегуляция · {adapt.reason}
+          </Text>
+        ) : null}
       </View>
 
       {plan.length ? <WeekPlan user={user} onOpen={onOpen} /> : null}

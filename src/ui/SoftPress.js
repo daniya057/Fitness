@@ -15,7 +15,7 @@ const phoneWeb =
   typeof navigator !== "undefined" &&
   /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-export function SoftPress({ children, onPress, className, disabled, style, sheen = true }) {
+export function SoftPress({ children, onPress, className, disabled, style, sheen = true, ...rest }) {
   const scale = useSharedValue(1);
   const sweep = useSharedValue(-1.2);
   const lastPress = useRef(0);
@@ -69,6 +69,7 @@ export function SoftPress({ children, onPress, className, disabled, style, sheen
 
   return (
     <Pressable
+      {...rest}
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled) }}
       onPress={handlePress}

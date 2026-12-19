@@ -25,6 +25,24 @@ async function sendResend({ to, from, subject, html, text }) {
   return { sent: false, reason: "api" };
 }
 
+async function sendTextEmail({ to, subject, text, html }) {
+  const from = String(process.env.MAIL_FROM || "Fitness <onboarding@resend.dev>").trim();
+  const bodyHtml = html || `<p>${String(text || "").replace(/\n/g, "<br>")}</p>`;
+  if (smtpConfigured()) {
+    try {
+      await sendSmtpMail({ from, to, subject, text });
+      return { sent: true };
+    } catch (error) {
+      console.error("письмо smtp:", error.message);
+    }
+  }
+  const resend = await sendResend({ to, from, subject, html: bodyHtml, text });
+  if (resend.sent) {
+    return resend;
+  }
+  return { sent: false, reason: resend.reason || "fail" };
+}
+
 async function sendCodeEmail({ to, code, kind }) {
   const from = String(process.env.MAIL_FROM || "Fitness <onboarding@resend.dev>").trim();
   const subject = kind === "reset" ? "Код для нового пароля" : "Код для почты";
@@ -46,4 +64,4 @@ async function sendCodeEmail({ to, code, kind }) {
   return { sent: false, reason: resend.reason || "fail" };
 }
 
-module.exports = { mailConfigured, sendCodeEmail };
+module.exports = { mailConfigured, sendCodeEmail, sendTextEmail };

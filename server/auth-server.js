@@ -22,10 +22,11 @@ const {
   searchPeople,
   unreadNudges,
 } = require("./friends");
-const { sendCodeEmail } = require("./mail");
+const { mailConfigured, sendCodeEmail, sendTextEmail } = require("./mail");
+const { recognizeFoodPhoto } = require("./food-vision");
 const { readShareOrigin } = require("./share-url");
 const { settleStreak, shieldNoticeOpen, utcDay } = require("./streak");
-const { addDaysIso, applyTimeZone, DEFAULT_TZ, todayOf, weekStartOf } = require("./day");
+const { addDaysIso, applyTimeZone, DEFAULT_TZ, localClock, todayOf, weekStartOf } = require("./day");
 const { USERS_DIR } = require("./storage");
 
 loadEnv();
@@ -62,11 +63,34 @@ function send(res, status, body) {
   res.end(json);
 }
 
-function readBody(req) {
+function readBody(req, maxBytes = 0) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on("data", (chunk) => chunks.push(chunk));
+    let size = 0;
+    let settled = false;
+    const fail = (error) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      reject(error);
+    };
+    req.on("data", (chunk) => {
+      if (settled) {
+        return;
+      }
+      size += chunk.length;
+      if (maxBytes && size > maxBytes) {
+        fail(Object.assign(new Error("too_large"), { status: 413 }));
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on("end", () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
       const raw = Buffer.concat(chunks).toString("utf8");
       if (!raw) {
         resolve({});
@@ -78,7 +102,7 @@ function readBody(req) {
         reject(new Error("bad_json"));
       }
     });
-    req.on("error", reject);
+    req.on("error", fail);
   });
 }
 
@@ -123,8 +147,14 @@ const ALLOWED_WEEK_MOOD = ["great", "ok", "hard"];
 const ALLOWED_BLOCKER = ["time", "tired", "forgot", "bored", "pain", "none"];
 const ALLOWED_FAVORITE = ["strength", "cardio", "stretch", "short", "circuit"];
 const ALLOWED_PACE = ["slower", "same", "harder"];
+const ALLOWED_REMINDER_TONE = ["soft", "firm"];
 const CHECKINS_MAX = 90;
 const WEEKLY_MAX = 26;
+const WEIGHT_LOG_MAX = 300;
+const WORKOUT_LOG_MAX = 240;
+const NUTRITION_DAYS_MAX = 90;
+const GYM_LOG_MAX = 24;
+const REMINDER_DEFAULT_TIME = "19:00";
 
 function ageFromBirthDate(iso) {
   const birth = new Date(`${iso}T00:00:00`);
@@ -231,6 +261,7 @@ function applyQuizFields(record, body, { keepStart }) {
     current: clamp(current, 40, 160),
     goal: clamp(goal, 40, 160),
   };
+  stampWeight(record, current);
   if (body.quiz) {
     applyQuizExtra(record, body);
   }
@@ -476,6 +507,7 @@ function applyWeeklyReview(record, body) {
   }
   if (weight != null && record.weight) {
     record.weight = { ...record.weight, current: weight };
+    stampWeight(record, weight);
   }
   return null;
 }
@@ -502,6 +534,7 @@ function countedFuelItems(items) {
 
 function ensureFuelLog(record) {
   if (!record.fuelLog || record.fuelLog.date !== todayOf(record) || !Array.isArray(record.fuelLog.items)) {
+    archiveNutritionDay(record, record.fuelLog);
     record.fuelLog = emptyFuelLog(record);
     return true;
   }
@@ -528,6 +561,172 @@ function ensureFuelLog(record) {
 
 function ensureDayLogs(record) {
   return ensureFuelLog(record);
+}
+
+function round1(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n * 10) / 10 : 0;
+}
+
+function ensureWeightLog(record) {
+  if (Array.isArray(record.weightLog)) {
+    return false;
+  }
+  const list = [];
+  const startKg = Number(record.weight?.start);
+  const currentKg = Number(record.weight?.current);
+  const createdDay = String(record.createdAt || new Date().toISOString()).slice(0, 10);
+  if (Number.isFinite(startKg) && startKg >= 40 && startKg <= 160) {
+    list.push({ date: DAY_ISO.test(createdDay) ? createdDay : todayOf(record), kg: round1(startKg) });
+  }
+  if (Number.isFinite(currentKg) && currentKg >= 40 && currentKg <= 160) {
+    const day = todayOf(record);
+    if (list.length && list[0].date === day) {
+      list[0].kg = round1(currentKg);
+    } else {
+      list.push({ date: day, kg: round1(currentKg) });
+    }
+  }
+  record.weightLog = list;
+  return true;
+}
+
+/** Запоминает вес с датой. Один день — одна точка, повторная запись заменяет. */
+function stampWeight(record, kg, day) {
+  const value = Number(kg);
+  if (!Number.isFinite(value) || value < 40 || value > 160) {
+    return false;
+  }
+  ensureWeightLog(record);
+  const iso = DAY_ISO.test(String(day || "")) ? String(day) : todayOf(record);
+  const list = record.weightLog.filter((item) => item && item.date !== iso);
+  list.push({ date: iso, kg: round1(value) });
+  record.weightLog = list
+    .filter((item) => item && DAY_ISO.test(item.date) && Number(item.kg) >= 40 && Number(item.kg) <= 160)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-WEIGHT_LOG_MAX);
+  return true;
+}
+
+function nutritionTotals(items) {
+  return (Array.isArray(items) ? items : []).reduce(
+    (acc, item) => ({
+      kcal: Math.round(acc.kcal + (Number(item?.kcal) || 0)),
+      protein: round1(acc.protein + (Number(item?.protein) || 0)),
+      fat: round1(acc.fat + (Number(item?.fat) || 0)),
+      carbs: round1(acc.carbs + (Number(item?.carbs) || 0)),
+    }),
+    { kcal: 0, protein: 0, fat: 0, carbs: 0 }
+  );
+}
+
+function archiveNutritionDay(record, log) {
+  const date = String(log?.date || "").slice(0, 10);
+  if (!DAY_ISO.test(date)) {
+    return false;
+  }
+  const items = Array.isArray(log?.items) ? log.items : [];
+  const prev = Array.isArray(record.nutritionDays) ? record.nutritionDays : [];
+  const list = prev.filter((item) => item && item.date !== date);
+  if (items.length) {
+    list.push({ date, ...nutritionTotals(items), meals: items.length });
+  }
+  const changed = items.length ? true : list.length !== prev.length;
+  record.nutritionDays = list
+    .filter((item) => item && DAY_ISO.test(item.date))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-NUTRITION_DAYS_MAX);
+  return changed;
+}
+
+function ensureNutritionDays(record) {
+  if (Array.isArray(record.nutritionDays)) {
+    return false;
+  }
+  record.nutritionDays = [];
+  archiveNutritionDay(record, record.fuelLog);
+  return true;
+}
+
+function defaultReminderDays(record) {
+  const days = parseTrainDays(record.trainDays);
+  return days.length ? days : defaultTrainDays(record.daysPerWeek || 3);
+}
+
+function sanitizeReminderTime(value, fallback) {
+  const raw = String(value || "").trim();
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(raw)) {
+    return raw;
+  }
+  return fallback;
+}
+
+function ensureReminders(record) {
+  const raw = record.reminders;
+  const fresh =
+    raw &&
+    typeof raw === "object" &&
+    !Array.isArray(raw) &&
+    ALLOWED_REMINDER_TONE.includes(raw.tone) &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.time || "")) &&
+    Array.isArray(raw.days);
+  if (fresh) {
+    return false;
+  }
+  record.reminders = {
+    enabled: raw?.enabled !== false,
+    time: sanitizeReminderTime(raw?.time, REMINDER_DEFAULT_TIME),
+    tone: ALLOWED_REMINDER_TONE.includes(raw?.tone) ? raw.tone : "soft",
+    smart: raw?.smart !== false,
+    email: raw?.email === true,
+    days: parseTrainDays(raw?.days).length ? parseTrainDays(raw?.days) : defaultReminderDays(record),
+    lastEmailDate: raw?.lastEmailDate || null,
+  };
+  return true;
+}
+
+function applyReminders(record, raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return "Непонятные напоминания";
+  }
+  ensureReminders(record);
+  const prev = record.reminders;
+  const days = parseTrainDays(raw.days);
+  record.reminders = {
+    enabled: raw.enabled !== false,
+    time: sanitizeReminderTime(raw.time, prev.time || REMINDER_DEFAULT_TIME),
+    tone: ALLOWED_REMINDER_TONE.includes(raw.tone) ? raw.tone : prev.tone || "soft",
+    smart: raw.smart !== false,
+    email: raw.email === true,
+    days: days.length ? days : prev.days || defaultReminderDays(record),
+    lastEmailDate: prev.lastEmailDate || null,
+  };
+  return "";
+}
+
+function publicReminders(record) {
+  const value = record.reminders || {};
+  return {
+    enabled: value.enabled !== false,
+    time: sanitizeReminderTime(value.time, REMINDER_DEFAULT_TIME),
+    tone: ALLOWED_REMINDER_TONE.includes(value.tone) ? value.tone : "soft",
+    smart: value.smart !== false,
+    email: value.email === true,
+    days: Array.isArray(value.days) ? value.days : defaultReminderDays(record),
+  };
+}
+
+function ensureBestStreak(record) {
+  const best = Math.max(
+    Number(record.bestStreak) || 0,
+    Number(record.streak) || 0,
+    Number(record.cleanStreak) || 0
+  );
+  if (best !== Number(record.bestStreak || 0)) {
+    record.bestStreak = best;
+    return true;
+  }
+  return false;
 }
 
 function ensureStatus(record) {
@@ -677,10 +876,39 @@ function applyActivity(record) {
   record.lastActivityDate = today;
   record.streak = clamp((Number(record.streak) || 0) + 1, 1, 10000);
   record.activityCount = clamp((Number(record.activityCount) || 0) + 1, 0, 100000);
+  record.bestStreak = Math.max(Number(record.bestStreak) || 0, Number(record.streak) || 0);
   return true;
 }
 
-function rememberActivity(record, body) {
+function rememberWorkout(record, session, body) {
+  if (!session) {
+    return;
+  }
+  const date = todayOf(record);
+  const sessionId = String(session.id || body?.activitySession || "").trim().slice(0, 80);
+  const title = String(session.title || "Тренировка").trim().slice(0, 80);
+  const elapsed = Number(body?.elapsedSec) || 0;
+  const sets = Number(body?.workSetsDone) || 0;
+  const list = Array.isArray(record.workoutLog) ? record.workoutLog.filter((item) => item && item.date) : [];
+  const entry = {
+    date,
+    sessionId,
+    title,
+    kind: String(session.kind || "").slice(0, 20),
+    group: String(session.group || "").slice(0, 20),
+    minutes: Math.max(1, Math.round(elapsed / 60)),
+    sets: Math.max(0, Math.round(sets)),
+  };
+  const same = list.findIndex((item) => item.date === date && item.sessionId === sessionId);
+  if (same >= 0) {
+    list[same] = entry;
+  } else {
+    list.push(entry);
+  }
+  record.workoutLog = list.slice(-WORKOUT_LOG_MAX);
+}
+
+function rememberActivity(record, body, session) {
   const kind = String(body?.activityKind || "");
   if (ACTIVITY_KINDS.includes(kind)) {
     if (!Array.isArray(record.kindsDone)) {
@@ -724,6 +952,7 @@ function rememberActivity(record, body) {
   if (weekday === 0 || weekday === 6) {
     record.weekend = true;
   }
+  rememberWorkout(record, session, body);
 }
 
 function kindsDoneSet(record) {
@@ -1005,6 +1234,9 @@ function ensureAchievements(record) {
     record.returned = false;
     seeded = true;
   }
+  if (ensureBestStreak(record)) {
+    seeded = true;
+  }
   if (!Array.isArray(record.kindsDone)) {
     record.kindsDone = [];
     seeded = true;
@@ -1214,6 +1446,17 @@ function loadHistoryOf(raw) {
   return kg > 0 ? [kg] : [];
 }
 
+function loadLogOf(raw) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.log)) {
+    return [];
+  }
+  return raw.log
+    .map((item) => ({ date: String(item?.date || "").slice(0, 10), kg: round1(item?.kg) }))
+    .filter((item) => DAY_ISO.test(item.date) && item.kg > 0 && item.kg <= 400)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-GYM_LOG_MAX);
+}
+
 function applyGymLoad(record, payload) {
   const title = String(payload?.title || "").trim().slice(0, 40);
   if (title.length < 2) {
@@ -1238,7 +1481,19 @@ function applyGymLoad(record, payload) {
     if (prevKg > 0 && prevKg !== kg) {
       history.push(prevKg);
     }
-    record.gymLoads[title] = { kg, history: history.slice(-12) };
+    const log = loadLogOf(prev);
+    const date = todayOf(record);
+    const last = log[log.length - 1];
+    if (last && last.date === date) {
+      log[log.length - 1] = { date, kg };
+    } else {
+      log.push({ date, kg });
+    }
+    record.gymLoads[title] = {
+      kg,
+      history: history.slice(-12),
+      log: log.slice(-GYM_LOG_MAX),
+    };
   }
   const keys = Object.keys(record.gymLoads);
   if (keys.length > 48) {
@@ -1251,13 +1506,18 @@ function publicUser(record) {
   ensureDayLogs(record);
   ensureFreezes(record);
   ensureStatus(record);
+  ensureWeightLog(record);
+  ensureNutritionDays(record);
+  ensureReminders(record);
   return {
     id: record.id,
     name: record.name,
     email: record.email,
     status: record.status || "",
     weight: record.weight,
+    weightLog: Array.isArray(record.weightLog) ? record.weightLog : [],
     streak: record.streak || 0,
+    bestStreak: Math.max(Number(record.bestStreak) || 0, Number(record.streak) || 0),
     freezesLeft: record.freezesLeft,
     lastActivityDate: record.lastActivityDate || null,
     activityDates: Array.isArray(record.activityDates) ? record.activityDates : record.lastActivityDate ? [record.lastActivityDate] : [],
@@ -1293,6 +1553,9 @@ function publicUser(record) {
     levelProgress: Math.max(0, Math.round(Number(record.levelProgress) || 0)),
     progressLevel: Math.round(Number(record.progressLevel)) || 0,
     fuelLog: record.fuelLog,
+    nutritionDays: Array.isArray(record.nutritionDays) ? record.nutritionDays : [],
+    workoutLog: Array.isArray(record.workoutLog) ? record.workoutLog : [],
+    reminders: publicReminders(record),
     emailVerified: record.emailVerified !== false,
     ...publicAvatar(record),
     incomingNudges: unreadNudges(record, usersById(listUsers())),
@@ -1540,6 +1803,9 @@ const server = http.createServer(async (req, res) => {
       };
       applyTimeZone(record, body.timeZone);
       record.fuelLog = emptyFuelLog(record);
+      ensureWeightLog(record);
+      ensureNutritionDays(record);
+      ensureReminders(record);
       ensureAchievements(record);
       saveUser(record);
       send(res, 201, {
@@ -1565,6 +1831,9 @@ const server = http.createServer(async (req, res) => {
       const token = crypto.randomBytes(24).toString("hex");
       record.tokens = [...(record.tokens || []), token].slice(-8);
       applyTimeZone(record, body.timeZone);
+      ensureWeightLog(record);
+      ensureNutritionDays(record);
+      ensureReminders(record);
       ensureAchievements(record);
       ensureStatus(record);
       record.updatedAt = new Date().toISOString();
@@ -1726,6 +1995,9 @@ const server = http.createServer(async (req, res) => {
         zoneChanged ||
         ensureDayLogs(record) ||
         ensureFreezes(record) ||
+        ensureWeightLog(record) ||
+        ensureNutritionDays(record) ||
+        ensureReminders(record) ||
         ensureAchievements(record) ||
         ensureStatus(record) ||
         ensureFriends(record) ||
@@ -1757,6 +2029,21 @@ const server = http.createServer(async (req, res) => {
       }
       if (typeof body.status === "string") {
         record.status = body.status.trim();
+      }
+
+      if (body.logWeight != null) {
+        const kg = Number(body.logWeight);
+        if (!Number.isFinite(kg) || kg < 40 || kg > 160) {
+          send(res, 400, { error: "Вес — от 40 до 160 кг" });
+          return;
+        }
+        const weight = record.weight && typeof record.weight === "object" ? record.weight : {};
+        record.weight = {
+          start: Number(weight.start) || kg,
+          current: clamp(kg, 40, 160),
+          goal: Number(weight.goal) || kg,
+        };
+        stampWeight(record, kg);
       }
 
       if (Object.prototype.hasOwnProperty.call(body, "avatarPhoto")) {
@@ -1819,8 +2106,17 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      if (body.reminders) {
+        const error = applyReminders(record, body.reminders);
+        if (error) {
+          send(res, 400, { error });
+          return;
+        }
+      }
+
       if (Object.prototype.hasOwnProperty.call(body, "fuelLog")) {
         record.fuelLog = sanitizeFuelLog(body.fuelLog, record.fuelLog, record);
+        archiveNutritionDay(record, record.fuelLog);
       } else {
         ensureFuelLog(record);
       }
@@ -1869,7 +2165,7 @@ const server = http.createServer(async (req, res) => {
         const session = findActivitySession(record, sessionId, workouts);
         if (activityCounted(session, body)) {
           applyActivity(record);
-          rememberActivity(record, body);
+          rememberActivity(record, body, session);
           stampSessionFlags(record, session);
           noteProgramProgress(record, session, {
             unlockEvery: workouts.unlockEvery,
@@ -1877,6 +2173,9 @@ const server = http.createServer(async (req, res) => {
           });
         }
       }
+      ensureWeightLog(record);
+      ensureNutritionDays(record);
+      ensureReminders(record);
       ensureAchievements(record);
 
       record.updatedAt = new Date().toISOString();
@@ -2165,6 +2464,22 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (route === "POST /foods/photo") {
+      const body = await readBody(req, 6 * 1024 * 1024);
+      const record = findByToken(bearer(req, body.token));
+      if (!record) {
+        send(res, 401, { error: "Нужно войти" });
+        return;
+      }
+      const result = await recognizeFoodPhoto(body.image);
+      if (result.error) {
+        send(res, result.status || 502, { error: result.message, code: result.error });
+        return;
+      }
+      send(res, 200, { items: result.items, note: result.note, provider: result.provider });
+      return;
+    }
+
     if (route === "GET /foods/search") {
       const q = String(url.searchParams.get("q") || "").trim();
       try {
@@ -2178,8 +2493,13 @@ const server = http.createServer(async (req, res) => {
 
     send(res, 404, { error: "Нет такого маршрута" });
   } catch (error) {
+    const status = Number(error?.status) || 500;
+    if (status === 413) {
+      send(res, 413, { error: "Слишком большой запрос" });
+      return;
+    }
     console.error("API error on", req.method, req.url, error);
-    send(res, 500, {
+    send(res, status, {
       error: "Сервер не смог сохранить данные",
       details: error && error.message ? error.message : String(error),
     });
@@ -2196,6 +2516,69 @@ function sweepStreaks() {
       }
     } catch (error) {
       console.error("серия:", record && record.id, error && error.message);
+    }
+  }
+}
+
+function reminderEmailFor(record, now = new Date()) {
+  if (!mailConfigured() || record.disabled || !record.email || record.emailVerified === false) {
+    return null;
+  }
+  ensureReminders(record);
+  const settings = record.reminders;
+  if (!settings || settings.enabled === false || settings.email !== true) {
+    return null;
+  }
+  const today = todayOf(record, now);
+  if (settings.lastEmailDate === today || record.lastActivityDate === today) {
+    return null;
+  }
+  const [hour, minute] = String(settings.time || REMINDER_DEFAULT_TIME)
+    .split(":")
+    .map((item) => Number(item) || 0);
+  const clock = localClock(record.timeZone, now);
+  if (clock.hour * 60 + clock.minute < hour * 60 + minute) {
+    return null;
+  }
+  const weekday = (new Date(`${today}T12:00:00.000Z`).getUTCDay() + 6) % 7;
+  const planned = Array.isArray(settings.days) && settings.days.includes(weekday);
+  const streak = Number(record.streak) || 0;
+  const j = new Date(`${today}T12:00:00.000Z`);
+  const monthNames = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  const dateLabel = `${j.getUTCDate()} ${monthNames[j.getUTCMonth()]}`;
+  const name = String(record.name || "").trim() || "Привет";
+  let subject = "Сегодня короткая тренировка";
+  let text = `${name}, по плану сегодня слот движения. Хватит и разминки на минуту — серия засчитается.`;
+  if (streak >= 1 && !planned) {
+    subject = `Серия ${streak} ${streak === 1 ? "день" : streak < 5 ? "дня" : "дней"} — не потеряй`;
+    text = `${name}, день ещё не закрыт (${dateLabel}). Минута движения — и серия продолжится.`;
+  } else if (streak >= 7) {
+    subject = `Серия ${streak} дней подряд`;
+    text = `${name}, сегодня по плану тренировка. Закрой день — серия продолжится.`;
+  }
+  return { to: record.email, subject, text };
+}
+
+async function sweepReminders() {
+  if (!mailConfigured()) {
+    return;
+  }
+  const now = new Date();
+  for (const record of listUsers()) {
+    try {
+      const mail = reminderEmailFor(record, now);
+      if (!mail) {
+        continue;
+      }
+      const result = await sendTextEmail(mail);
+      if (result.sent) {
+        ensureReminders(record);
+        record.reminders = { ...record.reminders, lastEmailDate: todayOf(record, now) };
+        record.updatedAt = new Date().toISOString();
+        saveUser(record);
+      }
+    } catch (error) {
+      console.error("напоминание:", record && record.id, error && error.message);
     }
   }
 }
@@ -2218,5 +2601,7 @@ server.listen(PORT, "0.0.0.0", () => {
       : "Админка: пароль в keys/admin/BOOTSTRAP.txt"
   );
   sweepStreaks();
+  sweepReminders();
   setInterval(sweepStreaks, 15 * 60 * 1000);
+  setInterval(sweepReminders, 5 * 60 * 1000);
 });

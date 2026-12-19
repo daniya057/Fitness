@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ChevronRight, TrendingUp } from "lucide-react-native";
 import { lightTap } from "../../lib/haptics";
 import { Field, PrimaryButton, ScreenHeader, SectionLabel, TextLink } from "../../ui/kit";
 import { glassStyle } from "../../ui/Glass";
@@ -29,6 +31,7 @@ import { ChoiceGrid, choiceHintStyle, choiceSurface, choiceTitleStyle } from "..
 import { DaysPicker } from "../onboarding/DaysPicker";
 import { ExperiencePicker } from "../onboarding/ExperiencePicker";
 import { ValueSlider } from "../onboarding/ValueSlider";
+import { ReminderSettings } from "../reminders/ReminderSettings";
 
 function FactCell({ label, value }) {
   return (
@@ -112,6 +115,7 @@ function seedForm(user) {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { user, logout, patch } = useAuth();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(() => seedForm(user));
@@ -356,6 +360,30 @@ export default function ProfileScreen() {
           </View>
         ) : (
           <>
+            <View className="mt-6">
+              <Pressable
+                onPress={async () => {
+                  await lightTap();
+                  router.push("/progress");
+                }}
+                className="flex-row items-center rounded-[14px] px-4 py-3.5"
+                style={glassStyle({ borderRadius: 14 })}
+              >
+                <View
+                  className="mr-3 h-11 w-11 items-center justify-center rounded-[11px]"
+                  style={{ backgroundColor: "rgba(216,155,92,0.14)" }}
+                >
+                  <TrendingUp size={20} color={getPalette().accent} strokeWidth={1.9} />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <Text className="text-[16px] font-semibold text-cream">Прогресс и рекорды</Text>
+                  <Text className="mt-0.5 text-[13px] leading-4 text-sage">
+                    Вес, тренировки, личные рекорды и питание
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={getPalette().mute} strokeWidth={2} />
+              </Pressable>
+            </View>
             <View className="mt-8">
               <SectionLabel glass>Из опросника</SectionLabel>
               <View style={{ gap: 10 }}>
@@ -401,6 +429,7 @@ export default function ProfileScreen() {
                 }}
               />
             </View>
+            <ReminderSettings user={user} patch={patch} />
           </>
         )}
         <View className="mt-10 items-start">

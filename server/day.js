@@ -40,6 +40,28 @@ function weekStartOf(iso) {
   return day.toISOString().slice(0, 10);
 }
 
+/** Локальные часы и минуты человека — для напоминаний. */
+function localClock(timeZone, now) {
+  const tz = timeZone || DEFAULT_TZ;
+  const date = now || new Date();
+  try {
+    const parts = {};
+    for (const item of new Intl.DateTimeFormat("en-GB", {
+      timeZone: tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(date)) {
+      if (item.type === "hour" || item.type === "minute") {
+        parts[item.type] = Number(item.value);
+      }
+    }
+    return { hour: parts.hour || 0, minute: parts.minute || 0 };
+  } catch {
+    return { hour: date.getHours(), minute: date.getMinutes() };
+  }
+}
+
 function applyTimeZone(record, value) {
   const raw = String(value || "").trim();
   if (!raw || raw.length > 64 || !/^[A-Za-z0-9_+\-\/]+$/.test(raw)) {
@@ -55,6 +77,7 @@ function applyTimeZone(record, value) {
 module.exports = {
   DEFAULT_TZ,
   localDay,
+  localClock,
   todayOf,
   weekStartOf,
   addDaysIso,

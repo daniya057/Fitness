@@ -104,6 +104,32 @@ export function weekdayMon0(date = new Date()) {
   return weekdayMon0Local(guessTimeZone(), date);
 }
 
+function shiftIso(iso, delta) {
+  const day = new Date(`${String(iso || "").slice(0, 10)}T12:00:00.000Z`);
+  if (Number.isNaN(day.getTime())) {
+    return String(iso || "");
+  }
+  day.setUTCDate(day.getUTCDate() + delta);
+  return day.toISOString().slice(0, 10);
+}
+
+function isoWeekdayMon0(iso) {
+  const day = new Date(`${String(iso || "").slice(0, 10)}T12:00:00.000Z`);
+  if (Number.isNaN(day.getTime())) {
+    return 0;
+  }
+  return (day.getUTCDay() + 6) % 7;
+}
+
+function dayGap(from, to) {
+  const start = Date.parse(`${String(from || "").slice(0, 10)}T00:00:00Z`);
+  const end = Date.parse(`${String(to || "").slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    return 0;
+  }
+  return Math.max(0, Math.round((end - start) / 86400000));
+}
+
 export function quizOf(user) {
   return quizPayload(user?.quiz || emptyQuiz());
 }
@@ -131,6 +157,104 @@ export function dayLoad(checkin) {
     return "yellow";
   }
   return "green";
+}
+
+/**
+ * Авторегуляция: смотрит на сегодняшний чек-ин, последние дни и историю
+ * активности. Возвращает, насколько облегчить или подбодрить план и почему.
+ */
+export function adaptation(user) {
+  const today = utcDay();
+  const checkin = todayCheckin(user);
+  const load = dayLoad(checkin);
+  const checkins = Array.isArray(user?.checkins) ? user.checkins : [];
+  const byDate = new Map(checkins.filter((item) => item && item.date).map((item) => [item.date, item]));
+  const recent = [-1, -2, -3]
+    .map((delta) => byDate.get(shiftIso(today, delta)))
+    .filter(Boolean);
+  const loads = recent.map((item) => dayLoad(item));
+  const redDays = loads.filter((value) => value === "red").length;
+  const yellowDays = loads.filter((value) => value === "yellow").length;
+  const hardFeels = recent.filter((item) => item.feel === "hard" || item.feel === "veryHard").length;
+  const weekly = lastWeekly(user);
+  const plan = planWeekdays(user);
+  const dates = (Array.isArray(user?.activityDates) ? user.activityDates : []).filter((day) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(String(day || ""))
+  );
+  const activitySet = new Set(dates);
+  const last = user?.lastActivityDate || dates[dates.length - 1] || null;
+  if (last) {
+    activitySet.add(last);
+  }
+  const gap = last ? dayGap(last, today) : 0;
+  const missed = [];
+  for (let i = 1; i <= 7; i += 1) {
+    const date = shiftIso(today, -i);
+    if (plan.includes(isoWeekdayMon0(date)) && !activitySet.has(date)) {
+      missed.push(date);
+    }
+  }
+  const streak = Number(user?.streak) || 0;
+  const cleanStreak = Number(user?.cleanStreak) || 0;
+
+  let mode = "normal";
+  let reason = "";
+  let levelShift = 0;
+  let pace = weekly?.pace || "same";
+
+  if (load === "red") {
+    mode = "recovery";
+    reason = "Мягкий день: мало сил или плохой сон";
+    pace = "slower";
+  }
+  if (gap >= 7 && last) {
+    mode = "return";
+    levelShift = -1;
+    pace = "slower";
+    reason = "Неделя без движения — вернёмся через короткое и мягкое";
+  } else if (gap >= 3 && last) {
+    mode = "return";
+    levelShift = -1;
+    pace = "slower";
+    reason = "Пара пропущенных дней — входим плавно, без догонялок";
+  } else if (redDays >= 2 || (recent.length >= 3 && loads.every((value) => value !== "green"))) {
+    mode = "deload";
+    levelShift = -1;
+    pace = "slower";
+    reason = "Три непростых дня — разгрузочная неделя";
+  } else if (missed.length >= 2) {
+    mode = "catchup";
+    levelShift = -1;
+    pace = "slower";
+    reason = "Два пропуска по плану — облегчим возвращение";
+  } else if (
+    load !== "red" &&
+    weekly?.pace !== "slower" &&
+    redDays === 0 &&
+    hardFeels === 0 &&
+    (cleanStreak >= 7 || (cleanStreak >= 4 && recent.length >= 2 && yellowDays === 0))
+  ) {
+    mode = "progress";
+    pace = "harder";
+    reason = `${cleanStreak} дней в ритме — можно чуть прибавить`;
+  }
+
+  return {
+    today,
+    mode,
+    load,
+    pace,
+    levelShift,
+    reason,
+    gap,
+    missed,
+    redDays,
+    yellowDays,
+    hardFeels,
+    streak,
+    cleanStreak,
+    last,
+  };
 }
 
 export function dietFlags(quiz) {
@@ -212,9 +336,12 @@ function applyFavorite(groups, favorite) {
   return next;
 }
 
-function pickSession(groupId, user, budget, pain, load, pace) {
+function pickSession(groupId, user, budget, pain, load, pace, levelShift = 0) {
   const open = openLevel(user);
-  const cap = load === "yellow" || pace === "slower" ? Math.max(1, open - 1) : open;
+  let cap = Math.max(1, open + Math.min(0, levelShift));
+  if (load === "yellow" || pace === "slower") {
+    cap = Math.max(1, cap - 1);
+  }
   let list = sessionsForPlan(groupId, user).filter((session) => (Number(session.level) || 1) <= cap);
   if (!list.length) {
     list = sessionsForPlan(groupId, user).filter((session) => (Number(session.level) || 1) <= open);
@@ -247,12 +374,15 @@ function pickSession(groupId, user, budget, pain, load, pace) {
   return fitSessionToBudget(pool[0], budget);
 }
 
-function planReason({ load, pain, budget, quiz }) {
+function planReason({ load, pain, budget, quiz, adaptation: adapt }) {
   if (load === "red") {
-    return "Сегодня мягкий день";
+    return "Мягкий день: мало сил или плохой сон";
   }
   if (pain.length) {
     return "Без нагрузки на зону, которая беспокоит";
+  }
+  if (adapt && adapt.mode !== "normal" && adapt.reason) {
+    return adapt.reason;
   }
   if (budget <= 35) {
     return "Слот на полчаса";
@@ -288,22 +418,25 @@ export function weekPlan(user) {
   const quiz = quizOf(user);
   const checkin = todayCheckin(user);
   const weekly = lastWeekly(user);
+  const adapt = adaptation(user);
   const pain = [...new Set([...(quiz.restrictions || []), ...(checkin?.pain || [])])].filter((id) => id && id !== "none");
-  const load = dayLoad(checkin);
+  const load = adapt.load;
   const slots = planWeekdays(user);
   const groups = applyFavorite(layoutForDays(slots.length, quiz.focus), weekly?.favorite);
   const budgetId = checkin?.time || quiz.timeBudget;
   const budget = TIME_MINUTES[budgetId] || 60;
   const todayIndex = weekdayMon0();
-  const reason = planReason({ load, pain, budget, quiz });
+  const reason = planReason({ load, pain, budget, quiz, adaptation: adapt });
+  const easing = adapt.mode === "deload" || adapt.mode === "return" || adapt.mode === "catchup";
+  const pace = easing ? "slower" : adapt.pace;
 
   return groups
     .map((group, index) => {
       const weekday = slots[index] ?? index;
       const today = weekday === todayIndex;
-      const todayLoad = today ? load : "green";
+      const todayLoad = today ? load : easing ? "yellow" : "green";
       const minutes = todayLoad === "red" ? 20 : budget;
-      const session = pickSession(group, user, minutes, pain, todayLoad, weekly?.pace);
+      const session = pickSession(group, user, minutes, pain, todayLoad, pace, adapt.levelShift);
       if (!session) {
         return null;
       }
@@ -315,6 +448,7 @@ export function weekPlan(user) {
         minutes: sessionMinutes(session),
         today,
         reason: today ? reason : "",
+        adaptation: today ? adapt : null,
       };
     })
     .filter(Boolean);
@@ -327,6 +461,7 @@ export function todayPlanItem(user) {
     return today;
   }
   const session = warmupSessions()[0];
+  const adapt = adaptation(user);
   return {
     weekday: weekdayMon0(),
     dayLabel: DAY_NAMES[weekdayMon0()],
@@ -335,7 +470,11 @@ export function todayPlanItem(user) {
     minutes: session ? sessionMinutes(session) : 1,
     today: true,
     rest: true,
-    reason: "Сегодня по плану отдых. Разминка тоже считается.",
+    reason:
+      adapt.mode !== "normal" && adapt.reason
+        ? adapt.reason
+        : "Сегодня по плану отдых. Разминка тоже считается.",
+    adaptation: adapt,
   };
 }
 

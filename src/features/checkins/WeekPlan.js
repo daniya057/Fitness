@@ -6,7 +6,7 @@ import { getPalette, MONO } from "../../ui/theme";
 import { isSetSession, minSets, sessionDetail } from "../workouts/catalog";
 import { lookOfGroup } from "../workouts/look";
 import { ACCENT_INK } from "../../ui/layout";
-import { todayPlanItem, weekPlan } from "./recommend";
+import { adaptation, todayPlanItem, weekPlan } from "./recommend";
 
 export function WeekPlan({ user, onOpen }) {
   const plan = weekPlan(user);
@@ -15,10 +15,16 @@ export function WeekPlan({ user, onOpen }) {
   }
 
   const rest = todayPlanItem(user);
+  const adapt = adaptation(user);
 
   return (
     <View className="mb-5">
       <Text className="mb-3 text-[13px] font-medium tracking-[1.2px] text-sage">План недели</Text>
+      {adapt.mode !== "normal" && adapt.reason ? (
+        <Text className="mb-3 text-[13px] leading-[18px]" style={{ color: getPalette().accent }}>
+          Авторегуляция · {adapt.reason}
+        </Text>
+      ) : null}
       {rest?.rest ? (
         <Text className="mb-3 text-[14px] leading-5 text-sage">{rest.reason || "Сегодня по плану отдых."}</Text>
       ) : null}

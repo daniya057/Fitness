@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { ArrowRight, Check, Shield, Sun, Sunset } from "lucide-react-native";
+import { ArrowRight, Check, ChevronRight, Shield, Sun, Sunset } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,6 +16,7 @@ import { AchievementPlaque } from "../achievements/plaque";
 import { ProfileChip } from "../avatar/ProfileChip";
 import { NudgeBanner } from "../friends/NudgeBanner";
 import { HomeCheckins } from "../checkins/HomeCheckins";
+import { ReminderCard } from "../reminders/ReminderCard";
 import { PlanTuneCard } from "../onboarding/PlanTune";
 import { TodayPlanCard } from "../checkins/WeekPlan";
 import { todayPlanItem } from "../checkins/recommend";
@@ -389,6 +390,8 @@ export default function ArenaScreen() {
           }}
         />
 
+        <ReminderCard />
+
         <View className="mt-1">
           <NudgeBanner />
           <PlanTuneCard />
@@ -503,7 +506,11 @@ export default function ArenaScreen() {
           </View>
         )}
 
-        <View
+        <Pressable
+          onPress={() => {
+            lightTap();
+            router.push("/progress");
+          }}
           className="mt-4 rounded-[14px] px-4 py-3.5"
           style={glassStyle({ borderRadius: 14 })}
         >
@@ -511,14 +518,18 @@ export default function ArenaScreen() {
             <Text className="text-[13.5px] text-sage">
               Текущий: <Text className="font-semibold text-cream">{Number(weight.current).toFixed(1)} кг</Text>
             </Text>
-            <Text className="text-[13.5px] text-sage">
-              Цель: <Text className="font-semibold text-cream">{Number(weight.goal).toFixed(1)} кг</Text>
-            </Text>
+            <View className="flex-row items-center">
+              <Text className="text-[13.5px] text-sage">
+                Цель: <Text className="font-semibold text-cream">{Number(weight.goal).toFixed(1)} кг</Text>
+              </Text>
+              <ChevronRight size={15} color={SAGE} strokeWidth={2} style={{ marginLeft: 6 }} />
+            </View>
           </View>
           <View className="h-2 overflow-hidden rounded-[4px]" style={{ backgroundColor: "rgba(237,231,214,0.10)" }}>
             <WeightFill progress={toGoal} />
           </View>
-        </View>
+          <Text className="mt-2 text-[12px] text-sage">Прогресс, рекорды и история</Text>
+        </Pressable>
 
         <View className="mt-4 flex-row items-baseline justify-between">
           <Text

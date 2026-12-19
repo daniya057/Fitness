@@ -170,7 +170,7 @@ export async function writeToken(token) {
   }
 }
 
-export async function api(path, { method = "GET", token, body } = {}) {
+export async function api(path, { method = "GET", token, body, timeoutMs = TIMEOUT_MS } = {}) {
   const baseUrl = API_URL || PROD_API_URL;
   const cleanPath = String(path || "").startsWith("/") ? String(path || "") : `/${String(path || "")}`;
   const headers = { "Content-Type": "application/json" };
@@ -183,7 +183,7 @@ export async function api(path, { method = "GET", token, body } = {}) {
 
   // Холодный старт Render бывает долгим — не ждём вечно, но даём шанс проснуться.
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
+  const timer = controller ? setTimeout(() => controller.abort(), Math.max(1000, Number(timeoutMs) || TIMEOUT_MS)) : null;
   let response;
   try {
     response = await fetch(`${baseUrl}${cleanPath}`, {
@@ -207,6 +207,9 @@ export async function api(path, { method = "GET", token, body } = {}) {
   if (!response.ok) {
     const error = new Error(data.error || "Не получилось связаться с сервером");
     error.status = response.status;
+    if (data.code) {
+      error.code = data.code;
+    }
     throw error;
   }
   return data;

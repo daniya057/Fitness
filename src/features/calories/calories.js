@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ScanLine } from "lucide-react-native";
+import { Camera, ScanLine } from "lucide-react-native";
 import { GhostButton, PillButton, PrimaryButton, ScreenHeader, SectionLabel } from "../../ui/kit";
 import { SoftPress } from "../../ui/SoftPress";
 import { glassStyle } from "../../ui/Glass";
@@ -10,6 +10,7 @@ import { FadeEdge } from "../../ui/layout";
 import { ProfileChip } from "../avatar/ProfileChip";
 import { useAuth } from "../auth/AuthContext";
 import { BarcodeScan } from "./BarcodeScan";
+import { FoodPhotoModal } from "./FoodPhotoModal";
 import { FoodCard, MacroBadges } from "./FoodCard";
 import {
   FOOD_CATEGORIES,
@@ -119,6 +120,7 @@ export default function CaloriesScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [scanOpen, setScanOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [repeat, setRepeat] = useState(null);
   const [moreCats, setMoreCats] = useState(false);
   const [remote, setRemote] = useState([]);
@@ -281,12 +283,24 @@ export default function CaloriesScreen() {
               style={[glassStyle({ borderRadius: 11 }), { minHeight: 48 }]}
             />
             <SoftPress
-              onPress={() => setScanOpen(true)}
-              className="items-center justify-center rounded-[14px]"
+              onPress={() => setPhotoOpen(true)}
+              accessibilityLabel="Еда по фото"
+              className="mr-2 items-center justify-center rounded-[11px]"
               style={{
                 width: 48,
                 height: 48,
-                borderRadius: 11,
+                ...glassStyle({ variant: "fill", borderRadius: 11 }),
+              }}
+            >
+              <Camera size={21} color={getPalette().ink} strokeWidth={2} />
+            </SoftPress>
+            <SoftPress
+              onPress={() => setScanOpen(true)}
+              accessibilityLabel="Сканер штрихкода"
+              className="items-center justify-center rounded-[11px]"
+              style={{
+                width: 48,
+                height: 48,
                 backgroundColor: getPalette().accent,
               }}
             >
@@ -422,6 +436,16 @@ export default function CaloriesScreen() {
             setScanOpen(false);
             setError("");
             revealPortion(food);
+          }}
+        />
+      ) : null}
+      {photoOpen ? (
+        <FoodPhotoModal
+          onClose={() => setPhotoOpen(false)}
+          onPick={(food, portionGrams) => {
+            setPhotoOpen(false);
+            setError("");
+            addFood(food, portionGrams);
           }}
         />
       ) : null}
