@@ -5,7 +5,7 @@
 const MAX_IMAGE_CHARS = 5 * 1024 * 1024;
 const MAX_ITEMS = 8;
 const TIMEOUT_MS = 28000;
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 const DATA_URL_RE = /^data:(image\/(?:jpeg|jpg|png|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i;
 
